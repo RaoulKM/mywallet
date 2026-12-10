@@ -191,3 +191,13 @@ export const IconFilter = (p: P) => (
     <path d="M3 5h18l-7 8v6l-4 2v-8z" />
   </svg>
 );
+export const IconMenu = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const IconArrowUp = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);

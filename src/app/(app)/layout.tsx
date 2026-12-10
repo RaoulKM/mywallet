@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { LogoLoader } from "@/components/brand";
 import { useAuth } from "@/lib/auth";
+import { BalanceLockProvider } from "@/lib/balanceLock";
 
 export default function AppGroupLayout({ children }: { children: React.ReactNode }) {
   const { user, ready } = useAuth();
@@ -13,5 +14,9 @@ export default function AppGroupLayout({ children }: { children: React.ReactNode
     if (ready && !user) router.replace("/login");
   }, [ready, user, router]);
   if (!ready || !user) return <LogoLoader />;
-  return <AppShell>{children}</AppShell>;
+  return (
+    <BalanceLockProvider>
+      <AppShell>{children}</AppShell>
+    </BalanceLockProvider>
+  );
 }

@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { Avatar } from "@/components/AppShell";
 import { HistoryRow, LoadError, Loading, SavingsCard } from "@/components/blocks";
 import { LangSwitch } from "@/components/brand";
-import { IconClock, IconDown, IconEye, IconEyeOff, IconHourglass, IconLock, IconPlus, IconSafe, IconSend, IconUnlock, IconUp } from "@/components/icons";
+import { BalanceEye } from "@/components/BalanceEye";
+import { IconClock, IconDown, IconHourglass, IconLock, IconPlus, IconSafe, IconSend, IconUnlock, IconUp } from "@/components/icons";
 import { ButtonLink, cx, EmptyState } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { amountOnly } from "@/lib/format";
 import type { HomeData } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useBalanceLock } from "@/lib/balanceLock";
 
 export default function HomePage() {
   const { t, locale } = useI18n();
   const { data, error, loading, reload } = useApi<HomeData>("/home");
-  const [hidden, setHidden] = useState(false);
+  const { revealed, mask } = useBalanceLock();
+  const hidden = !revealed;
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <LoadError error={error} onRetry={reload} />;
@@ -23,7 +25,7 @@ export default function HomePage() {
 
   const available = data.savings.filter((s) => !s.is_locked).reduce((a, s) => a + s.balance, 0);
   const locked = data.savings_total - available;
-  const show = (n: number) => (hidden ? "••••••" : amountOnly(n, locale));
+  const show = (n: number) => mask(amountOnly(n, locale));
 
   const actions = [
     { href: "/deposit", label: t("home.actions.save"), Icon: IconUp, cls: "bg-brand-soft text-brand" },
@@ -55,13 +57,7 @@ export default function HomePage() {
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[14px] text-mist">{t("home.totalSaved")}</span>
-            <button
-              onClick={() => setHidden((h) => !h)}
-              aria-label={hidden ? t("home.showBalance") : t("home.hideBalance")}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/12 hover:bg-white/20"
-            >
-              {hidden ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-            </button>
+            <BalanceEye />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="num text-[38px] font-extrabold lg:text-[44px]">{show(data.savings_total)}</span>

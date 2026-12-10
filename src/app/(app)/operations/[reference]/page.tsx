@@ -77,7 +77,7 @@ export default function OperationPage() {
         {tx.fee > 0 && <Row label={t("common.fee")}>{money(tx.fee, locale, tx.currency)}</Row>}
         {tx.balance_after !== null && <Row label={t("savings.balance")}>{money(tx.balance_after, locale, tx.currency)}</Row>}
         <Row label={t("common.date")}>{dateTime(tx.created_at, locale)}</Row>
-        {tx.failure_reason && tx.status !== "successful" && <Row label="MoMo">{tx.failure_reason}</Row>}
+        {tx.failure_reason && tx.status !== "successful" && <Row label="MoMo">{tx.failure_message ?? tx.failure_reason}</Row>}
       </Card>
       {tx.status === "pending" && <p className="text-center text-[13px] text-muted">{t("transfer.autoRefresh")}</p>}
     </StatusScreen>

@@ -1,15 +1,6 @@
-"use client";
+import { Landing } from "@/components/site/Landing";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { LogoLoader } from "@/components/brand";
-import { useAuth } from "@/lib/auth";
-
+// Public website: presentation + "Sign in / My space" entry to the web app.
 export default function Index() {
-  const { user, ready } = useAuth();
-  const router = useRouter();
-  useEffect(() => {
-    if (ready) router.replace(user ? "/home" : "/login");
-  }, [ready, user, router]);
-  return <LogoLoader />;
+  return <Landing />;
 }

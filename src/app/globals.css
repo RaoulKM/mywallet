@@ -17,7 +17,8 @@
   --color-danger-soft: #fdecea;
   --color-info: #1f5fbf;
   --color-info-soft: #e7effb;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bank), Georgia, "Times New Roman", serif;
   --radius-card: 18px;
 }
 
@@ -28,8 +29,18 @@ body {
 }
 
 .num {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  font-family: var(--font-bank), Georgia, serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Titles in the bank serif */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-bank), Georgia, serif;
+  letter-spacing: -0.01em;
 }
 
 /* Logo watermark in the backgrounds (premium bank look from the mockup) */
@@ -143,4 +154,146 @@ body {
   .mw-d3 {
     animation: none;
   }
+}
+
+/* ---------- Website motion (smooth, subtle, disabled for reduced motion) ---------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  interpolate-size: allow-keywords;
+}
+.mw-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--mw-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--mw-delay, 0ms);
+}
+.mw-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@keyframes mw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mw-stagger > * {
+  animation: mw-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mw-stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.mw-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+.mw-stagger > *:nth-child(4) { animation-delay: 0.24s; }
+.mw-stagger > *:nth-child(5) { animation-delay: 0.32s; }
+.mw-stagger > *:nth-child(6) { animation-delay: 0.4s; }
+@keyframes mw-enter-art {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mw-enter-art {
+  animation: mw-enter-art 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+.mw-lift {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--mw-delay, 0ms);
+}
+.mw-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(6, 47, 30, 0.12);
+}
+.mw-lift-dark {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--mw-delay, 0ms);
+}
+.mw-lift-dark:hover {
+  transform: translateY(-4px);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.mw-press {
+  transition:
+    transform 0.18s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.mw-press:hover {
+  transform: translateY(-1px);
+}
+.mw-press:active {
+  transform: translateY(1px) scale(0.98);
+}
+@keyframes mw-pop {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mw-pop {
+  display: inline-block;
+  animation: mw-pop 0.35s ease both;
+}
+.mw-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.3s ease, color 0.2s ease;
+}
+.mw-link:hover {
+  background-size: 100% 1px;
+}
+.mw-faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 0.35s allow-discrete;
+}
+.mw-faq[open]::details-content {
+  block-size: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .mw-reveal,
+  .mw-stagger > *,
+  .mw-enter-art,
+  .mw-pop {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+  .mw-lift:hover,
+  .mw-lift-dark:hover,
+  .mw-press:hover,
+  .mw-press:active {
+    transform: none;
+  }
+}
+@keyframes mw-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+.mw-shake {
+  animation: mw-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }

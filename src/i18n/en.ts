@@ -41,6 +41,10 @@ const en = {
     logout: "Log out",
   },
   auth: {
+    accept1: "I have read and accept the",
+    acceptTerms: "terms of use",
+    accept2: " and the",
+    acceptPrivacy: "privacy policy",
     phone: "MoMo number",
     phonePlaceholder: "6 77 12 34 56",
     pin: "Secret code",
@@ -176,6 +180,11 @@ const en = {
     noWithdrawable: "No pot can be withdrawn right now.",
     submit: "Withdraw {amount}",
   },
+  balance: {
+    revealTitle: "Show your balance",
+    revealSubtitle: "Enter your secret code to display your amounts. They hide again after 5 minutes.",
+    tapToReveal: "Show",
+  },
   pin: {
     confirmTitle: "Confirm with your code",
     confirmSubtitle: "Enter your secret code to validate.",
@@ -265,6 +274,11 @@ const en = {
     detailTitle: "Operation details",
   },
   profile: {
+    legal: "Legal",
+    legalTerms: "Terms of use",
+    legalPrivacy: "Privacy",
+    legalFees: "Fees and limits",
+    legalHelp: "Help and complaints",
     title: "Profile",
     memberSince: "Member since {date}",
     personal: "Personal information",

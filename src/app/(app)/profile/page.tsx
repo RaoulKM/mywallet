@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Avatar } from "@/components/AppShell";
-import { IconChevron, IconDevice, IconEdit, IconGlobe, IconLogout, IconShield } from "@/components/icons";
+import { IconChevron, IconDevice, IconEdit, IconGlobe, IconLogout, IconFile, IconShield } from "@/components/icons";
 import { Alert, Button, Card, cx, Modal, PageHeader, PinField, Row, Segmented, TextInput } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, ApiError } from "@/lib/api";
@@ -148,6 +148,32 @@ export default function ProfilePage() {
                   </button>
                 )}
               </div>
+            ))}
+          </Card>
+
+          <Card className="flex flex-col p-5">
+            <h2 className="mb-2 flex items-center gap-2 text-[17px] font-bold">
+              <IconFile size={19} className="text-brand" />
+              {t("profile.legal")}
+            </h2>
+            {(
+              [
+                ["/legal/cgu", "profile.legalTerms"],
+                ["/legal/confidentialite", "profile.legalPrivacy"],
+                ["/legal/tarifs", "profile.legalFees"],
+                ["/legal/reclamations", "profile.legalHelp"],
+              ] as const
+            ).map(([href, key]) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="-mx-2 flex items-center justify-between rounded-xl px-2 py-3 text-[15px] font-semibold hover:bg-field"
+              >
+                {t(key)}
+                <IconChevron size={18} className="text-muted" />
+              </a>
             ))}
           </Card>
 

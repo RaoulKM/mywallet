@@ -7,6 +7,8 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { money } from "@/lib/format";
 import type { SavingsAccount } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useBalanceLock } from "@/lib/balanceLock";
+import { BalanceEye } from "@/components/BalanceEye";
 
 export default function SavingsPage() {
   const { t, locale } = useI18n();
@@ -15,6 +17,7 @@ export default function SavingsPage() {
   const active = list.filter((s) => s.status === "active");
   const closed = list.filter((s) => s.status !== "active");
   const total = active.reduce((a, s) => a + s.balance, 0);
+  const { revealed, mask } = useBalanceLock();
 
   return (
     <div className="flex flex-col gap-6">
@@ -32,8 +35,11 @@ export default function SavingsPage() {
       >
         {data && active.length > 0 && (
           <div className="flex items-center justify-between rounded-[20px] bg-white/10 px-5 py-4">
-            <span className="text-[14px] text-mist">{t("home.totalSaved")}</span>
-            <span className="num text-[24px] font-extrabold">{money(total, locale)}</span>
+            <span className="flex flex-col gap-1">
+              <span className="text-[14px] text-mist">{t("home.totalSaved")}</span>
+              <span className="num text-[24px] font-extrabold">{mask(money(total, locale))}</span>
+            </span>
+            <BalanceEye />
           </div>
         )}
       </PageHeader>
@@ -61,7 +67,7 @@ export default function SavingsPage() {
           </ButtonLink>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {active.map((s) => (
-              <SavingsCard key={s.id} s={s} />
+              <SavingsCard hidden={!revealed} key={s.id} s={s} />
             ))}
           </div>
           {closed.length > 0 && (
@@ -69,7 +75,7 @@ export default function SavingsPage() {
               <h2 className="text-[16px] font-bold text-muted">{t("savings.closed")}</h2>
               <div className="grid grid-cols-2 gap-3 opacity-70 md:grid-cols-3">
                 {closed.map((s) => (
-                  <SavingsCard key={s.id} s={s} />
+                  <SavingsCard hidden={!revealed} key={s.id} s={s} />
                 ))}
               </div>
             </>

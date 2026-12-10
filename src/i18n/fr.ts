@@ -43,6 +43,10 @@ const fr: Dictionary = {
     logout: "Se déconnecter",
   },
   auth: {
+    accept1: "J'ai lu et j'accepte les",
+    acceptTerms: "conditions générales d'utilisation",
+    accept2: " et la",
+    acceptPrivacy: "politique de confidentialité",
     phone: "Numéro MoMo",
     phonePlaceholder: "6 77 12 34 56",
     pin: "Code secret",
@@ -178,6 +182,11 @@ const fr: Dictionary = {
     noWithdrawable: "Aucune épargne ne peut être retirée pour l'instant.",
     submit: "Retirer {amount}",
   },
+  balance: {
+    revealTitle: "Afficher votre solde",
+    revealSubtitle: "Entrez votre code secret pour afficher vos montants. Ils se masquent à nouveau après 5 minutes.",
+    tapToReveal: "Afficher",
+  },
   pin: {
     confirmTitle: "Confirmez avec votre code",
     confirmSubtitle: "Saisissez votre code secret pour valider.",
@@ -267,6 +276,11 @@ const fr: Dictionary = {
     detailTitle: "Détail de l'opération",
   },
   profile: {
+    legal: "Documents légaux",
+    legalTerms: "Conditions d'utilisation",
+    legalPrivacy: "Confidentialité",
+    legalFees: "Tarifs et plafonds",
+    legalHelp: "Aide et réclamations",
     title: "Profil",
     memberSince: "Membre depuis {date}",
     personal: "Informations personnelles",

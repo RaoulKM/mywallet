@@ -12,10 +12,13 @@ import { api } from "@/lib/api";
 import { date, dateTime, money } from "@/lib/format";
 import type { SavingsAccount } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useBalanceLock } from "@/lib/balanceLock";
+import { BalanceEye } from "@/components/BalanceEye";
 
 export default function SavingsDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t, locale, errorMessage } = useI18n();
+  const { mask } = useBalanceLock();
   const router = useRouter();
   const { data, error, loading, reload, setData } = useApi<{ data: SavingsAccount }>(`/savings/${id}`);
   const [editing, setEditing] = useState(false);
@@ -64,8 +67,11 @@ export default function SavingsDetailPage() {
             {!active && <span className="rounded-full bg-white/10 px-2 py-0.5 text-mist">{t("savings.closed")}</span>}
           </span>
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] text-mist">{t("savings.balance")}</span>
-            <span className="num text-[38px] font-extrabold">{money(s.balance, locale, s.currency)}</span>
+            <span className="flex items-center justify-between gap-3 text-[14px] text-mist">
+              {t("savings.balance")}
+              <BalanceEye />
+            </span>
+            <span className="num text-[38px] font-extrabold">{mask(money(s.balance, locale, s.currency))}</span>
           </div>
           {bloquee && s.unlock_date && (
             <span className="text-[14px] text-mist">{s.is_locked ? t("savings.unlockOn", { date: date(s.unlock_date, locale) }) : t("savings.unlocked")}</span>

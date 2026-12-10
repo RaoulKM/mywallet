@@ -32,6 +32,7 @@ export interface SavingsTransaction {
   is_auto: boolean;
   balance_after: number | null;
   failure_reason: string | null;
+  failure_message?: string | null;
   created_at: string;
   completed_at: string | null;
 }
@@ -68,6 +69,7 @@ export interface Transfer {
   status_label?: string;
   disbursement_attempts: number;
   failure_reason: string | null;
+  failure_message?: string | null;
   created_at: string;
   collected_at: string | null;
   completed_at: string | null;

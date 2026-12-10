@@ -22,6 +22,7 @@ export default function SignupPage() {
   const { signIn } = useAuth();
   const router = useRouter();
   const [step, setStep] = useState<Step>("phone");
+  const [accepted, setAccepted] = useState(false);
   useRedirectIfSignedIn(step !== "done");
 
   const [phone, setPhone] = useState("");
@@ -120,8 +121,22 @@ export default function SignupPage() {
       {step === "phone" && (
         <form onSubmit={requestCode} className="flex flex-col gap-4">
           <PhoneInput label={t("auth.phone")} value={phone} onChange={setPhone} autoFocus />
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-field px-4 py-3.5 text-[13.5px] leading-relaxed text-ink">
+            <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand)]" />
+            <span>
+              {t("auth.accept1")}{" "}
+              <Link href="/legal/cgu" target="_blank" className="font-bold text-brand underline underline-offset-2">
+                {t("auth.acceptTerms")}
+              </Link>
+              {t("auth.accept2")}{" "}
+              <Link href="/legal/confidentialite" target="_blank" className="font-bold text-brand underline underline-offset-2">
+                {t("auth.acceptPrivacy")}
+              </Link>
+              .
+            </span>
+          </label>
           {error && <Alert>{error}</Alert>}
-          <Button type="submit" loading={loading}>
+          <Button type="submit" loading={loading} disabled={!accepted}>
             {t("auth.sendCode")}
           </Button>
           <p className="text-center text-[14px] text-muted">

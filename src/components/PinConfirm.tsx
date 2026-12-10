@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { Alert, Button, Modal, PinField } from "./ui";
+import { Alert, Button, DigitsInput, Modal } from "./ui";
+
+/** PINs created in the app have 4 digits: one box per digit. */
+const PIN_LENGTH = 4;
 
 /** Asks for the secret code before a sensitive operation (withdrawal, transfer). */
 export function PinConfirm({
@@ -10,7 +13,11 @@ export function PinConfirm({
   onClose,
   onConfirm,
   summary,
+  title,
+  subtitle,
 }: {
+  title?: string;
+  subtitle?: string;
   open: boolean;
   onClose: () => void;
   onConfirm: (pin: string) => Promise<void>;
@@ -20,9 +27,10 @@ export function PinConfirm({
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [shake, setShake] = useState(0);
 
   async function submit(value = pin) {
-    if (value.length < 4) return setError(t("auth.pinTooShort"));
+    if (value.length < PIN_LENGTH) return setError(t("auth.pinTooShort"));
     setLoading(true);
     setError("");
     try {
@@ -31,6 +39,7 @@ export function PinConfirm({
     } catch (e) {
       setError(errorMessage(e));
       setPin("");
+      setShake((n) => n + 1);
     } finally {
       setLoading(false);
     }
@@ -44,7 +53,7 @@ export function PinConfirm({
         setError("");
         onClose();
       }}
-      title={t("pin.confirmTitle")}
+      title={title ?? t("pin.confirmTitle")}
     >
       <form
         className="flex flex-col gap-5"
@@ -54,10 +63,26 @@ export function PinConfirm({
         }}
       >
         {summary}
-        <p className="text-[14px] text-muted">{t("pin.confirmSubtitle")}</p>
-        <PinField label={t("pin.label")} value={pin} onChange={setPin} autoFocus error={!!error} />
+        <p className="text-[14px] text-muted">{subtitle ?? t("pin.confirmSubtitle")}</p>
+        <div key={shake} className={shake ? "mw-shake" : undefined}>
+          <DigitsInput
+            length={PIN_LENGTH}
+            secret
+            label={t("pin.label")}
+            value={pin}
+            onChange={(v) => {
+              setPin(v);
+              if (error) setError("");
+            }}
+            onComplete={(v) => {
+              if (!loading) submit(v);
+            }}
+            autoFocus={open}
+            error={!!error}
+          />
+        </div>
         {error && <Alert>{error}</Alert>}
-        <Button type="submit" loading={loading}>
+        <Button type="submit" loading={loading} disabled={pin.length < PIN_LENGTH}>
           {t("common.confirm")}
         </Button>
       </form>

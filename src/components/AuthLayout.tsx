@@ -44,7 +44,7 @@ export function AuthLayout({
         <div className="hidden flex-col gap-8 lg:flex">
           <AuthHero className="[@media(max-height:760px)]:hidden" />
           <div className="flex max-w-md flex-col gap-3">
-            <p className="text-[32px] font-extrabold leading-tight xl:text-[36px]">{t("auth.heroTitle")}</p>
+            <p className="font-display text-[32px] font-extrabold leading-tight xl:text-[36px]">{t("auth.heroTitle")}</p>
             <span className="h-1 w-16 rounded-full bg-gold" />
             <p className="text-[15.5px] text-mist">{t("auth.signupSubtitle")}</p>
           </div>
