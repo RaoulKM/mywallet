@@ -226,6 +226,16 @@ const fr: Dictionary = {
     newTransfer: "Nouveau transfert",
     receipt: "Télécharger le reçu",
     autoRefresh: "Cette page se met à jour automatiquement.",
+    pickContact: "Choisir parmi mes contacts",
+    recents: "Destinataires récents",
+    lookup: "Recherche du titulaire MoMo…",
+    momoVerified: "Titulaire du compte MoMo",
+    momoNotFound: "Aucun compte MTN MoMo trouvé pour ce numéro. Vérifiez-le avant de continuer.",
+    momoUnavailable: "Le nom MoMo ne peut pas être vérifié pour l'instant. Assurez-vous que le numéro est le bon.",
+    confirmName: "Je confirme que {name} est bien la personne à qui j'envoie.",
+    confirmNumber: "Je confirme que le numéro {phone} est le bon.",
+    mustConfirm: "Confirmez le destinataire pour continuer.",
+    contactNoPhone: "Ce contact n'a pas de numéro camerounais valide.",
   },
   op: {
     status: {
@@ -253,6 +263,11 @@ const fr: Dictionary = {
     refund_failed: "Remboursement en attente",
   },
   history: {
+    filters: "Filtres",
+    filtersTitle: "Filtrer les opérations",
+    resetFilters: "Réinitialiser",
+    showResults: "Voir les résultats",
+    period: "Période",
     title: "Historique",
     subtitle: "Tous vos dépôts, retraits et transferts.",
     all: "Tout",
@@ -276,6 +291,11 @@ const fr: Dictionary = {
     detailTitle: "Détail de l'opération",
   },
   profile: {
+    appearance: "Apparence",
+    themeLight: "Clair",
+    themeDark: "Sombre",
+    themeSystem: "Automatique",
+    themeHint: "Automatique suit le réglage de votre téléphone.",
     legal: "Documents légaux",
     legalTerms: "Conditions d'utilisation",
     legalPrivacy: "Confidentialité",
@@ -332,6 +352,11 @@ const fr: Dictionary = {
       tip2: "Si la livraison échoue, vous êtes remboursé automatiquement",
       tip3: "Suivez chaque étape en direct",
     },
+  },
+  keypad: {
+    done: "OK",
+    secure: "Clavier sécurisé MyWallet",
+    del: "Effacer",
   },
   errors: {
     INVALID_CREDENTIALS: "Numéro ou code secret incorrect.",

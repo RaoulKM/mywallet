@@ -44,7 +44,7 @@ export default function SavingsPage() {
         )}
       </PageHeader>
       {loading && !data ? (
-        <Loading />
+        <Loading variant="cards" />
       ) : error && !data ? (
         <LoadError error={error} onRetry={reload} />
       ) : active.length === 0 && closed.length === 0 ? (

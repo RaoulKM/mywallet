@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import { Avatar } from "@/components/AppShell";
-import { IconChevron, IconDevice, IconEdit, IconGlobe, IconLogout, IconFile, IconShield } from "@/components/icons";
+import { IconChevron, IconDevice, IconEdit, IconGlobe, IconLogout, IconFile, IconMoon, IconShield, IconSun } from "@/components/icons";
 import { Alert, Button, Card, cx, Modal, PageHeader, PinField, Row, Segmented, TextInput } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useTheme } from "@/lib/theme";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { date, dateTime, phone as fmtPhone } from "@/lib/format";
@@ -13,6 +14,7 @@ import { useApi } from "@/lib/useApi";
 
 export default function ProfilePage() {
   const { t, locale, setLocale, errorMessage } = useI18n();
+  const { theme, setTheme, dark } = useTheme();
   const { user, setUser, signOut } = useAuth();
   const sessions = useApi<Session[]>("/me/sessions");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -81,9 +83,9 @@ export default function ProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="flex flex-col p-5">
-          <div className="mb-1 flex items-center justify-between">
-            <h2 className="text-[17px] font-bold">{t("profile.personal")}</h2>
-            <Button variant="ghost" className="h-10 px-3" onClick={() => setEditOpen(true)}>
+          <div className="mb-1 flex items-center justify-between gap-3">
+            <h2 className="min-w-0 text-[17px] font-bold">{t("profile.personal")}</h2>
+            <Button variant="ghost" className="h-10 shrink-0 px-3 whitespace-nowrap" onClick={() => setEditOpen(true)}>
               <IconEdit size={16} />
               {t("profile.edit")}
             </Button>
@@ -111,6 +113,24 @@ export default function ProfilePage() {
                 { value: "fr", label: "Français" },
               ]}
             />
+          </Card>
+
+          <Card className="flex flex-col gap-3 p-5">
+            <h2 className="flex items-center gap-2 text-[17px] font-bold">
+              {dark ? <IconMoon size={19} className="text-brand" /> : <IconSun size={19} className="text-brand" />}
+              {t("profile.appearance")}
+            </h2>
+            <Segmented
+              label={t("profile.appearance")}
+              value={theme}
+              onChange={setTheme}
+              options={[
+                { value: "light", label: t("profile.themeLight") },
+                { value: "dark", label: t("profile.themeDark") },
+                { value: "system", label: t("profile.themeSystem") },
+              ]}
+            />
+            <p className="text-[12.5px] text-muted">{t("profile.themeHint")}</p>
           </Card>
 
           <Card className="flex flex-col p-5">

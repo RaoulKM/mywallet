@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode only applies inside the app screens (.mw-themed), never on the public site. */
+@custom-variant dark (&:where(.dark .mw-themed, .dark .mw-themed *));
+
 @theme {
   --color-forest: #062f1e; /* dark bands */
   --color-forest-2: #0a4029;
@@ -13,12 +16,13 @@
   --color-mist: #b9d3c4;
   --color-line: #e3e8e4;
   --color-field: #f3f5f2;
+  --color-surface: #ffffff; /* cards, sheets, page ground */
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
   --color-info: #1f5fbf;
   --color-info-soft: #e7effb;
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-bank), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-bank), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 18px;
 }
 
@@ -28,19 +32,100 @@ body {
   color: var(--color-ink);
 }
 
+/* Dark theme: same tokens, night values. Bands (forest) and gold keep the brand. */
+.dark .mw-themed {
+  --color-surface: #0e1a14;
+  --color-field: #15241c;
+  --color-line: #24372d;
+  --color-ink: #e8f0eb;
+  --color-muted: #9aaca2;
+  --color-brand: #2f9e6a;
+  --color-brand-soft: #143826;
+  --color-forest: #08261a;
+  --color-gold-soft: #3a3011;
+  --color-gold-ink: #f0c75a;
+  --color-danger: #ff8a7a;
+  --color-danger-soft: #3a1714;
+  --color-info: #8fb6f5;
+  --color-info-soft: #14243d;
+  color: var(--color-ink);
+  color-scheme: dark;
+}
+.dark body:has(.mw-themed) {
+  background: #0e1a14;
+}
+.dark .mw-themed .wm-light {
+  background-image: none;
+}
+.dark .mw-themed input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+/* Skeletons: calm shimmer instead of an abrupt spinner */
+.mw-skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-field);
+  border-radius: 10px;
+}
+.mw-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-surface) 70%, transparent), transparent);
+  animation: mw-skel 1.4s ease-in-out infinite;
+}
+@keyframes mw-skel {
+  to {
+    transform: translateX(100%);
+  }
+}
+.mw-fade-in {
+  animation: mw-fade-in 0.35s ease-out both;
+}
+@keyframes mw-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes mw-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+.mw-sheet-up {
+  animation: mw-sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-skel::after,
+  .mw-fade-in,
+  .mw-sheet-up {
+    animation: none;
+  }
+}
+
 .num {
-  font-family: var(--font-bank), Georgia, serif;
+  font-family: var(--font-bank), ui-sans-serif, system-ui, sans-serif;
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.01em;
 }
 
-/* Titles in the bank serif */
+/* Titles in the display face */
 h1,
 h2,
 h3,
 .font-display {
-  font-family: var(--font-bank), Georgia, serif;
-  letter-spacing: -0.01em;
+  font-family: var(--font-bank), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Calm reading: comfortable line height, no harsh rendering */
+body {
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";
 }
 
 /* Logo watermark in the backgrounds (premium bank look from the mockup) */
@@ -296,4 +381,103 @@ html {
 }
 .mw-shake {
   animation: mw-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* ---------- Modern site surfaces ---------- */
+.mw-hero-bg {
+  background:
+    radial-gradient(60% 55% at 85% 20%, rgba(233, 181, 38, 0.22), transparent 70%),
+    radial-gradient(55% 60% at 10% 90%, rgba(30, 140, 90, 0.35), transparent 70%),
+    radial-gradient(40% 40% at 45% 0%, rgba(13, 92, 58, 0.55), transparent 70%);
+}
+.mw-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 80%);
+}
+.mw-gold-text {
+  background: linear-gradient(100deg, #e9b526 0%, #f8dc84 45%, #e9b526 90%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mw-shine 6s ease-in-out infinite;
+}
+@keyframes mw-shine {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+@keyframes mw-marquee {
+  to { transform: translateX(-50%); }
+}
+.mw-marquee {
+  animation: mw-marquee 38s linear infinite;
+}
+.mw-marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes mw-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.is-in .mw-bar-grow {
+  transform-origin: left;
+  animation: mw-bar-grow 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+.mw-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-brand) var(--fill, 50%), var(--color-field) var(--fill, 50%));
+  cursor: pointer;
+}
+.mw-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  border: 4px solid #fff;
+  box-shadow: 0 4px 14px rgba(6, 47, 30, 0.3);
+  transition: transform 0.15s ease;
+}
+.mw-range::-webkit-slider-thumb:active { transform: scale(1.15); }
+.mw-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  border: 4px solid #fff;
+  box-shadow: 0 4px 14px rgba(6, 47, 30, 0.3);
+}
+.mw-range:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .mw-marquee, .mw-gold-text, .is-in .mw-bar-grow { animation: none; }
+}
+body { padding-bottom: var(--mw-keypad-h, 0px); }
+/* Native scrollbars and form controls follow the app theme (no white strip in dark mode). */
+html.dark:has(.mw-themed) {
+  color-scheme: dark;
+  background: #0e1a14;
+}
+
+/* Dropdown list (styled select) */
+@keyframes mw-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.mw-menu {
+  animation: mw-menu 0.16s ease-out both;
+  transform-origin: top;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-menu {
+    animation: none;
+  }
 }

@@ -43,7 +43,7 @@ export function Reveal({
           io.disconnect();
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -67,6 +67,7 @@ export function navItems(d: (typeof site)["fr"]): [string, string][] {
   return [
     ["/#epargne", d.nav.savings],
     ["/#transferts", d.nav.transfers],
+    ["/#demo", d.nav.demo],
     ["/#espace-web", d.nav.web],
     ["/#securite", d.nav.security],
     ["/#avis", d.nav.reviews],
@@ -116,53 +117,57 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
   return (
     <>
-      <header
-        className={cx(
-          "fixed inset-x-0 top-0 z-50 text-white transition-[background-color,box-shadow,height] duration-300",
-          scrolled || open ? "bg-forest/92 shadow-[0_10px_30px_rgba(3,25,16,.25)] backdrop-blur-md" : "bg-transparent",
-        )}
-      >
-        <div className={cx(container, "flex items-center justify-between gap-4 transition-[height] duration-300", scrolled ? "h-[64px]" : "h-[76px]")}>
-          <Link href="/" className="flex items-center gap-2.5" aria-label="MyWallet" onClick={() => setOpen(false)}>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm">
-              <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 32, height: "auto" }} priority />
-            </span>
-            <Wordmark className="text-[21px]" />
-          </Link>
-          <nav className="hidden items-center gap-1 text-[14px] font-semibold lg:flex" aria-label="Sections">
-            {nav.map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className={cx(
-                  "relative rounded-full px-3.5 py-2 transition-colors duration-200",
-                  active === href ? "bg-white/12 text-white" : "text-mist hover:bg-white/8 hover:text-white",
-                )}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2.5">
-            <span className="hidden sm:block">
-              <LangSwitch dark />
-            </span>
-            <Link
-              href={spaceHref}
-              className="mw-press inline-flex h-11 items-center gap-2 rounded-xl bg-gold px-4 text-[14px] font-bold text-forest shadow-[0_8px_20px_rgba(233,181,38,.25)] hover:bg-[#f0c13d]"
-            >
-              <IconUser size={18} />
-              <span className="hidden min-[400px]:inline">{spaceLabel}</span>
+      <header className={cx("fixed inset-x-0 top-0 z-50 text-white transition-[padding] duration-300", scrolled || open ? "pt-2.5" : "pt-4")}>
+        <div className="mx-auto w-full max-w-[1240px] px-3 sm:px-5">
+          <div
+            className={cx(
+              "flex items-center justify-between gap-4 rounded-[22px] pr-2 pl-3 transition-[background-color,box-shadow,height] duration-300 sm:pl-4",
+              scrolled || open
+                ? "h-[62px] bg-forest/85 shadow-[0_14px_40px_rgba(3,25,16,.35)] ring-1 ring-white/10 backdrop-blur-xl"
+                : "h-[68px] bg-transparent",
+            )}
+          >
+            <Link href="/" className="flex items-center gap-2.5" aria-label="MyWallet" onClick={() => setOpen(false)}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm">
+                <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 32, height: "auto" }} priority />
+              </span>
+              <Wordmark className="text-[21px]" />
             </Link>
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-label="Menu"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-white transition-colors hover:bg-white/10 lg:hidden"
-            >
-              {open ? <IconX size={20} /> : <IconMenu size={20} />}
-            </button>
+            <nav className="hidden items-center gap-1 text-[14px] font-semibold lg:flex" aria-label="Sections">
+              {nav.map(([href, label]) => (
+                <a
+                  key={href}
+                  href={href}
+                  className={cx(
+                    "relative rounded-full px-3.5 py-2 transition-colors duration-200",
+                    active === href ? "bg-white/12 text-white" : "text-mist hover:bg-white/8 hover:text-white",
+                  )}
+                >
+                  {label}
+                </a>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2.5">
+              <span className="hidden sm:block">
+                <LangSwitch dark />
+              </span>
+              <Link
+                href={spaceHref}
+                className="mw-press inline-flex h-11 items-center gap-2 rounded-full bg-gold px-4 text-[14px] font-bold text-forest shadow-[0_8px_20px_rgba(233,181,38,.25)] hover:bg-[#f0c13d]"
+              >
+                <IconUser size={18} />
+                <span className="hidden min-[400px]:inline">{spaceLabel}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-label="Menu"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:bg-white/10 lg:hidden"
+              >
+                {open ? <IconX size={20} /> : <IconMenu size={20} />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -208,6 +213,7 @@ export function SiteFooter() {
         ["/#epargne", d.features.items[0][0]],
         ["/#epargne", d.features.items[1][0]],
         ["/#transferts", d.nav.transfers],
+        ["/#demo", d.nav.demo],
         ["/#espace-web", d.nav.web],
         ["/legal/tarifs", f.links.fees],
       ],

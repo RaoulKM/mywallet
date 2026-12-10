@@ -39,7 +39,7 @@ export default function TransferStatusPage() {
   const [dl, setDl] = useState(false);
   const [dlError, setDlError] = useState("");
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <Loading variant="detail" />;
   if (error && !data) return <LoadError error={error} onRetry={reload} />;
   if (!tr) return null;
 

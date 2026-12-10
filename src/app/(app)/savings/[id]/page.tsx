@@ -26,7 +26,7 @@ export default function SavingsDetailPage() {
   const [closeError, setCloseError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <Loading variant="detail" />;
   if (error && !data) return <LoadError error={error} onRetry={reload} />;
   if (!data) return null;
   const s = data.data;

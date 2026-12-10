@@ -224,6 +224,16 @@ const en = {
     newTransfer: "New transfer",
     receipt: "Download the receipt",
     autoRefresh: "This page updates automatically.",
+    pickContact: "Choose from my contacts",
+    recents: "Recent recipients",
+    lookup: "Looking up the MoMo account holder…",
+    momoVerified: "MoMo account holder",
+    momoNotFound: "No MTN MoMo account found for this number. Check it before going on.",
+    momoUnavailable: "The MoMo name can't be checked right now. Make sure the number is right.",
+    confirmName: "I confirm that {name} is the person I'm sending to.",
+    confirmNumber: "I confirm that {phone} is the right number.",
+    mustConfirm: "Confirm the recipient to continue.",
+    contactNoPhone: "This contact has no valid Cameroon number.",
   },
   op: {
     status: {
@@ -251,6 +261,11 @@ const en = {
     refund_failed: "Refund delayed",
   },
   history: {
+    filters: "Filters",
+    filtersTitle: "Filter operations",
+    resetFilters: "Reset",
+    showResults: "Show results",
+    period: "Period",
     title: "History",
     subtitle: "All your deposits, withdrawals and transfers.",
     all: "All",
@@ -274,6 +289,11 @@ const en = {
     detailTitle: "Operation details",
   },
   profile: {
+    appearance: "Appearance",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeSystem: "Automatic",
+    themeHint: "Automatic follows your phone's setting.",
     legal: "Legal",
     legalTerms: "Terms of use",
     legalPrivacy: "Privacy",
@@ -330,6 +350,11 @@ const en = {
       tip2: "If delivery fails, you are refunded automatically",
       tip3: "Follow every step live",
     },
+  },
+  keypad: {
+    done: "Done",
+    secure: "MyWallet secure keypad",
+    del: "Delete",
   },
   errors: {
     INVALID_CREDENTIALS: "Wrong number or secret code.",

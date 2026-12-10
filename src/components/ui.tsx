@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocalPhone } from "@/lib/format";
+import { useKeypad } from "./Keypad";
 import { IconAlert, IconBack, IconCheck, IconEye, IconEyeOff, IconX } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -13,11 +14,11 @@ export function cx(...c: (string | false | null | undefined)[]) {
 type Variant = "primary" | "secondary" | "gold" | "ghost" | "danger" | "glass";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-forest disabled:bg-brand/50",
-  secondary: "bg-white text-ink border-[1.5px] border-line hover:border-brand/40",
+  primary: "bg-brand text-white hover:bg-forest disabled:bg-brand/50 dark:bg-[#1c774c] dark:hover:bg-[#165f3d] dark:disabled:bg-[#1c774c]/50",
+  secondary: "bg-surface text-ink border-[1.5px] border-line hover:border-brand/40",
   gold: "bg-gold text-forest hover:bg-[#f0c13d]",
   ghost: "bg-transparent text-brand hover:bg-brand-soft",
-  danger: "bg-white text-danger border-[1.5px] border-danger/30 hover:bg-danger-soft",
+  danger: "bg-surface text-danger border-[1.5px] border-danger/30 hover:bg-danger-soft",
   glass: "bg-white/12 text-white hover:bg-white/20",
 };
 
@@ -81,7 +82,7 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 }
 
 export const inputClass =
-  "h-[52px] w-full rounded-2xl border-[1.5px] border-line bg-field px-4 text-[16px] font-semibold text-ink placeholder:font-normal placeholder:text-muted/70 focus:border-brand focus:bg-white focus:outline-none";
+  "h-[52px] w-full rounded-2xl border-[1.5px] border-line bg-field px-4 text-[16px] font-semibold text-ink placeholder:font-normal placeholder:text-muted/70 focus:border-brand focus:bg-surface focus:outline-none";
 
 export function TextInput({
   label,
@@ -148,11 +149,13 @@ export function PhoneInput({
 }) {
   const id = useId();
   const { t } = useI18n();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const kp = useKeypad({ ref: inputRef, value, apply: onChange, max: 9, label });
   return (
     <Field label={label} error={error} htmlFor={id}>
       <div
         className={cx(
-          "flex h-[52px] items-center gap-3 rounded-2xl border-[1.5px] border-line bg-field px-4 focus-within:border-brand focus-within:bg-white",
+          "flex h-[52px] items-center gap-3 rounded-2xl border-[1.5px] border-line bg-field px-4 focus-within:border-brand focus-within:bg-surface",
           error && "border-danger",
         )}
       >
@@ -160,8 +163,10 @@ export function PhoneInput({
         <span className="h-6 w-px bg-line" />
         <input
           id={id}
-          autoFocus={autoFocus}
+          ref={inputRef}
+          autoFocus={autoFocus && !kp.enabled}
           inputMode="tel"
+          {...kp.inputProps}
           autoComplete="tel-national"
           placeholder={t("auth.phonePlaceholder")}
           value={formatLocalPhone(value)}
@@ -191,19 +196,23 @@ export function AmountInput({
 }) {
   const id = useId();
   const { t, locale } = useI18n();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const kp = useKeypad({ ref: inputRef, value, apply: onChange, max: 9, label });
   const shown = value ? new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB").format(Number(value)).replace(/\u202f/g, "\u00a0") : "";
   return (
     <Field label={label} hint={hint} error={error} htmlFor={id}>
       <div
         className={cx(
-          "flex h-[64px] items-center gap-3 rounded-2xl border-[1.5px] border-line bg-field px-4 focus-within:border-brand focus-within:bg-white",
+          "flex h-[64px] items-center gap-3 rounded-2xl border-[1.5px] border-line bg-field px-4 focus-within:border-brand focus-within:bg-surface",
           error && "border-danger",
         )}
       >
         <input
           id={id}
-          autoFocus={autoFocus}
+          ref={inputRef}
+          autoFocus={autoFocus && !kp.enabled}
           inputMode="numeric"
+          {...kp.inputProps}
           placeholder="0"
           value={shown}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 9))}
@@ -236,18 +245,30 @@ export function DigitsInput({
   onComplete?: (v: string) => void;
   error?: boolean;
 }) {
-  const ref = useRef<HTMLInputElement>(null);
   const [show, setShow] = useState(false);
   const masked = secret && !show;
+  const ref = useRef<HTMLInputElement>(null);
+  const kp = useKeypad({
+    ref,
+    value,
+    max: length,
+    label,
+    secret,
+    apply: (v) => {
+      onChange(v);
+      if (v.length === length) onComplete?.(v);
+    },
+  });
   useEffect(() => {
     if (autoFocus) ref.current?.focus();
-  }, [autoFocus]);
+  }, [autoFocus, ref]);
   return (
     <div className="relative" onClick={() => ref.current?.focus()}>
       <input
         ref={ref}
         aria-label={label}
         inputMode="numeric"
+        {...kp.inputProps}
         autoComplete={secret ? "off" : "one-time-code"}
         maxLength={length}
         value={value}
@@ -267,8 +288,8 @@ export function DigitsInput({
               key={i}
               className={cx(
                 "flex h-14 w-12 items-center justify-center rounded-2xl border-[1.5px] bg-field text-[22px] font-extrabold transition-colors",
-                error ? "border-danger" : ch ? "border-brand bg-white" : "border-line",
-                active && "peer-focus:border-brand peer-focus:bg-white",
+                error ? "border-danger" : ch ? "border-brand bg-surface" : "border-line",
+                active && "peer-focus:border-brand peer-focus:bg-surface",
               )}
             >
               {ch ? masked ? <span className="h-3 w-3 rounded-full bg-ink" /> : ch : ""}
@@ -301,15 +322,19 @@ export function PinField({
 }) {
   const id = useId();
   const [show, setShow] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const kp = useKeypad({ ref: inputRef, value, apply: onChange, max: 6, label, secret: true });
   return (
     <Field label={label} htmlFor={id}>
       <div className="relative">
         <input
           id={id}
+          ref={inputRef}
           type={show ? "text" : "password"}
           inputMode="numeric"
+          {...kp.inputProps}
           autoComplete="current-password"
-          autoFocus={autoFocus}
+          autoFocus={autoFocus && !kp.enabled}
           maxLength={6}
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -338,7 +363,7 @@ export function Alert({ kind = "error", children }: { kind?: "error" | "info" | 
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("rounded-[20px] border border-line bg-white", className)}>{children}</div>;
+  return <div className={cx("rounded-[20px] border border-line bg-surface", className)}>{children}</div>;
 }
 
 const statusStyle: Record<string, string> = {
@@ -412,12 +437,12 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-forest/60 p-0 sm:items-center sm:p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-forest/60 p-0 sm:items-center sm:p-6 sm:pb-[max(var(--mw-keypad-h,0px),24px)]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] bg-white p-6 shadow-2xl sm:max-w-[440px] sm:rounded-[28px]"
+        className="mw-themed mw-sheet-up max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-surface p-6 pb-[calc(24px+var(--mw-keypad-h,0px))] text-ink sm:max-h-[calc(92vh-var(--mw-keypad-h,0px))] sm:pb-6 shadow-2xl sm:max-w-[440px] sm:rounded-[28px]"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between gap-4">
@@ -458,7 +483,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cx(
             "h-10 rounded-full px-4 text-[14px] font-semibold transition-colors",
-            value === o.value ? "bg-forest text-white" : "border border-line bg-white text-ink hover:border-brand/40",
+            value === o.value ? "bg-forest text-white dark:bg-brand" : "border border-line bg-surface text-ink hover:border-brand/40",
           )}
         >
           {o.label}
@@ -483,9 +508,9 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
 
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5 text-[14.5px]">
-      <span className="text-muted">{label}</span>
-      <span className="text-right font-semibold">{children}</span>
+    <div className="flex items-start justify-between gap-4 py-2.5 text-[14.5px]">
+      <span className="shrink-0 text-muted">{label}</span>
+      <span className="min-w-0 text-right font-semibold break-words [overflow-wrap:anywhere]">{children}</span>
     </div>
   );
 }

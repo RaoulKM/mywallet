@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { HistoryRow, LoadError, Loading } from "@/components/blocks";
-import { IconFile } from "@/components/icons";
-import { Alert, Button, Field, inputClass, Modal, PageHeader, Segmented, TextInput } from "@/components/ui";
+import { IconFile, IconFilter, IconX } from "@/components/icons";
+import { Alert, Button, cx, Modal, PageHeader, TextInput } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, download, qs } from "@/lib/api";
-import { todayIso } from "@/lib/format";
+import { date, todayIso } from "@/lib/format";
 import type { HistoryItem, HistoryType } from "@/lib/types";
 
 const PER_PAGE = 20;
@@ -49,6 +49,11 @@ export default function HistoryPage() {
     load(1);
   }, [load, locale]);
 
+  // Compact filters: type chips inline, the rest in a sheet
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draft, setDraft] = useState({ status: "", from: "", to: "" });
+  const activeCount = (status ? 1 : 0) + (from || to ? 1 : 0);
+
   // Statement export
   const [exportOpen, setExportOpen] = useState(false);
   const [exFrom, setExFrom] = useState(todayIso(-30));
@@ -90,38 +95,60 @@ export default function HistoryPage() {
         }
       />
 
-      <div className="flex flex-col gap-3">
-        <Segmented options={typeOptions} value={type} onChange={setType} label={t("common.status")} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="col-span-2 sm:col-span-1">
-            <Field label={t("common.status")} htmlFor="st">
-              <select id="st" value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass + " h-11 text-[14px]"}>
-                <option value="">{t("history.allStatuses")}</option>
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`status.${s}`)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-center gap-2">
+          <div className="-my-1 min-w-0 flex-1 overflow-x-auto py-1 [scrollbar-width:none]">
+            <div role="radiogroup" aria-label={t("history.filters")} className="flex w-max gap-2">
+              {typeOptions.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={type === o.value}
+                  onClick={() => setType(o.value)}
+                  className={cx(
+                    "h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors",
+                    type === o.value ? "bg-forest text-white dark:bg-brand" : "border border-line bg-surface text-ink hover:border-brand/40",
+                  )}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <TextInput
-            label={t("history.from")}
-            type="date"
-            value={from}
-            max={to || undefined}
-            onChange={(e) => setFrom(e.target.value)}
-            className="h-11 text-[14px]"
-          />
-          <TextInput
-            label={t("history.to")}
-            type="date"
-            value={to}
-            min={from || undefined}
-            onChange={(e) => setTo(e.target.value)}
-            className="h-11 text-[14px]"
-          />
+          <button
+            type="button"
+            onClick={() => {
+              setDraft({ status, from, to });
+              setFiltersOpen(true);
+            }}
+            className={cx(
+              "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-semibold transition-colors",
+              activeCount ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-ink hover:border-brand/40",
+            )}
+          >
+            <IconFilter size={17} />
+            <span className="hidden sm:inline">{t("history.filters")}</span>
+            {activeCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{activeCount}</span>
+            )}
+          </button>
         </div>
+        {activeCount > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {status && <Chip onRemove={() => setStatus("")}>{t(`status.${status}`)}</Chip>}
+            {(from || to) && (
+              <Chip
+                onRemove={() => {
+                  setFrom("");
+                  setTo("");
+                }}
+              >
+                {from ? date(from, locale) : "…"} → {to ? date(to, locale) : "…"}
+              </Chip>
+            )}
+          </div>
+        )}
       </div>
 
       {error && !items.length ? (
@@ -145,6 +172,65 @@ export default function HistoryPage() {
         </div>
       )}
 
+      <Modal open={filtersOpen} onClose={() => setFiltersOpen(false)} title={t("history.filtersTitle")}>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-semibold text-muted">{t("common.status")}</span>
+            <div className="flex flex-wrap gap-2">
+              {["", ...STATUSES].map((st) => (
+                <button
+                  key={st || "all"}
+                  type="button"
+                  onClick={() => setDraft((d) => ({ ...d, status: st }))}
+                  className={cx(
+                    "h-9 rounded-full px-3.5 text-[13.5px] font-semibold transition-colors",
+                    draft.status === st ? "bg-forest text-white dark:bg-brand" : "border border-line bg-surface text-ink hover:border-brand/40",
+                  )}
+                >
+                  {st ? t(`status.${st}`) : t("history.allStatuses")}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] font-semibold text-muted">{t("history.period")}</span>
+            <div className="grid grid-cols-2 gap-3">
+              <TextInput
+                label={t("history.from")}
+                type="date"
+                value={draft.from}
+                max={draft.to || undefined}
+                onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))}
+                className="h-11 px-3 text-[14px]"
+              />
+              <TextInput
+                label={t("history.to")}
+                type="date"
+                value={draft.to}
+                min={draft.from || undefined}
+                onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))}
+                className="h-11 px-3 text-[14px]"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2.5 pt-1">
+            <Button variant="secondary" onClick={() => setDraft({ status: "", from: "", to: "" })}>
+              {t("history.resetFilters")}
+            </Button>
+            <Button
+              onClick={() => {
+                setStatus(draft.status);
+                setFrom(draft.from);
+                setTo(draft.to);
+                setFiltersOpen(false);
+              }}
+            >
+              {t("history.showResults")}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
       <Modal open={exportOpen} onClose={() => setExportOpen(false)} title={t("history.exportTitle")}>
         <div className="flex flex-col gap-4">
           <p className="text-[14px] text-muted">{t("history.exportText")}</p>
@@ -164,5 +250,17 @@ export default function HistoryPage() {
         </div>
       </Modal>
     </div>
+  );
+}
+
+function Chip({ children, onRemove }: { children: React.ReactNode; onRemove: () => void }) {
+  const { t } = useI18n();
+  return (
+    <span className="inline-flex h-8 items-center gap-1 rounded-full bg-brand-soft pl-3 pr-1 text-[12.5px] font-semibold text-brand">
+      {children}
+      <button type="button" onClick={onRemove} aria-label={t("common.close")} className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-brand/15">
+        <IconX size={13} />
+      </button>
+    </span>
   );
 }

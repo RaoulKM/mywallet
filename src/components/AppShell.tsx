@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/lib/auth";
 import { initials } from "@/lib/format";
-import { IconClock, IconHome, IconLogout, IconSafe, IconSend, IconUser } from "./icons";
+import { IconClock, IconHome, IconLogout, IconMoon, IconSafe, IconSend, IconSun, IconUser } from "./icons";
+import { useTheme } from "@/lib/theme";
 import { LangSwitch, LogoMark, Wordmark } from "./brand";
 import { cx } from "./ui";
 
@@ -34,6 +35,24 @@ export function Avatar({ size = 44, className }: { size?: number; className?: st
   );
 }
 
+/** Light / dark switch on the dark bands (sidebar, page headers). */
+export function ThemeButton({ className }: { className?: string }) {
+  const { dark, toggle } = useTheme();
+  const { t } = useI18n();
+  const label = dark ? t("profile.themeLight") : t("profile.themeDark");
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className={cx("flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition-colors hover:bg-white/20", className)}
+    >
+      {dark ? <IconSun size={19} /> : <IconMoon size={19} />}
+    </button>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -41,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/") || (href === "/transfer" && pathname.startsWith("/transfers"));
 
   return (
-    <div className="min-h-dvh bg-white lg:flex">
+    <div className="mw-themed min-h-dvh bg-surface text-ink lg:flex">
       {/* Desktop sidebar */}
       <aside className="wm-dark sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col justify-between px-5 py-7 text-white lg:flex">
         <div className="flex flex-col gap-9">
@@ -67,7 +86,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
         <div className="flex flex-col gap-4">
-          <LangSwitch dark />
+          <div className="flex items-center justify-between gap-2">
+            <LangSwitch dark />
+            <ThemeButton />
+          </div>
           <div className="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
             <Avatar size={40} />
             <div className="flex min-w-0 flex-1 flex-col">
@@ -92,7 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-line bg-white px-1.5 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-line bg-surface px-1.5 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
         {NAV.map(({ href, key, Icon }) => (
           <Link
             key={href}

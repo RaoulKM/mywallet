@@ -51,7 +51,7 @@ export default function DepositPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-6">
           {loading && !data ? (
-            <Loading />
+            <Loading variant="form" />
           ) : error && !data ? (
             <LoadError error={error} onRetry={reload} />
           ) : pots.length === 0 ? (

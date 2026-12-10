@@ -201,3 +201,32 @@ export const IconArrowUp = (p: P) => (
     <path d="M12 19V5M6 11l6-6 6 6" />
   </svg>
 );
+export const IconMoon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+  </svg>
+);
+export const IconSun = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
+export const IconContacts = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="4" y="3" width="16" height="18" rx="3" />
+    <circle cx="12" cy="10" r="3" />
+    <path d="M7.5 17.5c.9-1.9 2.5-3 4.5-3s3.6 1.1 4.5 3M2 8h2M2 12h2M2 16h2" />
+  </svg>
+);
+export const IconBackspace = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
+    <path d="m12 9 6 6M18 9l-6 6" />
+  </svg>
+);
+export const IconKeyboardDown = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);

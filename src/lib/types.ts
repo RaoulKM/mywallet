@@ -120,3 +120,18 @@ export interface Session {
 }
 
 export const FINAL_TRANSFER: TransferStatus[] = ["successful", "failed", "expired", "refunded", "refund_failed"];
+
+export interface RecipientLookup {
+  phone: string;
+  momo_status: "found" | "not_found" | "unavailable";
+  momo_name: string | null;
+  mywallet_name: string | null;
+  is_mywallet_user: boolean;
+  name: string | null;
+}
+
+export interface RecentRecipient {
+  phone: string;
+  name: string | null;
+  last_sent_at: string;
+}

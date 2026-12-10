@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Avatar } from "@/components/AppShell";
+import { Avatar, ThemeButton } from "@/components/AppShell";
 import { HistoryRow, LoadError, Loading, SavingsCard } from "@/components/blocks";
 import { LangSwitch } from "@/components/brand";
 import { BalanceEye } from "@/components/BalanceEye";
@@ -19,7 +19,7 @@ export default function HomePage() {
   const { revealed, mask } = useBalanceLock();
   const hidden = !revealed;
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <Loading variant="home" />;
   if (error && !data) return <LoadError error={error} onRetry={reload} />;
   if (!data) return null;
 
@@ -50,7 +50,8 @@ export default function HomePage() {
               </span>
             </div>
           </div>
-          <div className="lg:hidden">
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+            <ThemeButton className="h-10 w-10" />
             <LangSwitch dark />
           </div>
         </div>

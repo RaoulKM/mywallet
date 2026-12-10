@@ -15,7 +15,7 @@ export function AuthHero({ className }: { className?: string }) {
       <span className="absolute left-1/2 top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10" />
       <span className="absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-white/[.03]" />
       {/* phone */}
-      <div className="mw-float absolute left-1/2 top-1/2 flex h-[300px] w-[176px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-[30px] border-[6px] border-[#0b3d27] bg-white p-3 shadow-[0_30px_60px_rgba(0,0,0,.45)]">
+      <div className="mw-float absolute left-1/2 top-1/2 flex h-[300px] w-[176px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-[30px] border-[6px] border-[#0b3d27] bg-surface p-3 shadow-[0_30px_60px_rgba(0,0,0,.45)]">
         <div className="flex items-center gap-1.5">
           <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 30, height: "auto" }} />
           <span className="text-[11px] font-extrabold text-ink">
@@ -56,7 +56,7 @@ export function AuthHero({ className }: { className?: string }) {
         </div>
       </div>
       {/* floating chips */}
-      <div className="mw-float-slow absolute -left-2 top-[196px] flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_16px_34px_rgba(0,0,0,.3)]">
+      <div className="mw-float-slow absolute -left-2 top-[196px] flex items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2.5 shadow-[0_16px_34px_rgba(0,0,0,.3)]">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-soft text-gold-ink">
           <IconSafe size={18} />
         </span>
@@ -65,7 +65,7 @@ export function AuthHero({ className }: { className?: string }) {
           <span className="text-[10.5px] text-muted">{t("art.heroPotSub")}</span>
         </span>
       </div>
-      <div className="mw-float absolute bottom-8 right-0 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_16px_34px_rgba(0,0,0,.3)]">
+      <div className="mw-float absolute bottom-8 right-0 flex items-center gap-2.5 rounded-2xl bg-surface px-3.5 py-2.5 shadow-[0_16px_34px_rgba(0,0,0,.3)]">
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white">
           <IconCheck size={18} />
         </span>
@@ -92,7 +92,7 @@ export function FormArt({ kind, className }: { kind: ArtKind; className?: string
       <div className="relative mx-auto flex h-[170px] w-[170px] items-center justify-center" aria-hidden="true">
         <span className="absolute inset-0 rounded-full border border-white/10" />
         <span className="absolute inset-5 rounded-full bg-white/[.05]" />
-        <span className="mw-float relative flex h-[92px] w-[92px] items-center justify-center rounded-[28px] bg-white shadow-[0_20px_40px_rgba(0,0,0,.35)]">
+        <span className="mw-float relative flex h-[92px] w-[92px] items-center justify-center rounded-[28px] bg-surface shadow-[0_20px_40px_rgba(0,0,0,.35)]">
           <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 70, height: "auto" }} />
         </span>
         <span className="mw-float-slow absolute bottom-3 right-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-forest shadow-lg">

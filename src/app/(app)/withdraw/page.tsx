@@ -50,7 +50,7 @@ export default function WithdrawPage() {
             </Alert>
           )}
           {loading && !data ? (
-            <Loading />
+            <Loading variant="form" />
           ) : error && !data ? (
             <LoadError error={error} onRetry={reload} />
           ) : withdrawable.length === 0 ? (

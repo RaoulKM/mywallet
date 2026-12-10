@@ -21,7 +21,7 @@ export default function OperationPage() {
   const [dlError, setDlError] = useState("");
   const [dl, setDl] = useState(false);
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <Loading variant="detail" />;
   if (error && !data) return <LoadError error={error} onRetry={reload} />;
   if (!tx) return null;
 

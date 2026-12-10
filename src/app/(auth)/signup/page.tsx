@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { AuthLayout } from "@/components/AuthLayout";
 import { NewPinStep } from "@/components/NewPinStep";
 import { OtpStep, type OtpSent } from "@/components/OtpStep";
-import { Alert, Button, Field, inputClass, PhoneInput, TextInput } from "@/components/ui";
+import { Dropdown } from "@/components/Dropdown";
+import { Alert, Button, Field, PhoneInput, TextInput } from "@/components/ui";
 import { IconCheck } from "@/components/icons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, ApiError } from "@/lib/api";
@@ -199,12 +200,20 @@ export default function SignupPage() {
           <TextInput label={t("auth.birthDate")} type="date" value={identity.birth_date} onChange={set("birth_date")} required error={fe("birth_date")} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={`${t("auth.idType")} (${t("common.optional")})`} htmlFor="idtype" error={fe("id_document_type")}>
-              <select id="idtype" value={identity.id_document_type} onChange={set("id_document_type")} className={inputClass}>
-                <option value="">{t("auth.chooseIdType")}</option>
-                <option value="cni">{t("auth.idTypes.cni")}</option>
-                <option value="passeport">{t("auth.idTypes.passeport")}</option>
-                <option value="carte_sejour">{t("auth.idTypes.carte_sejour")}</option>
-              </select>
+              <Dropdown
+                id="idtype"
+                label={t("auth.idType")}
+                placeholder={t("auth.chooseIdType")}
+                value={identity.id_document_type}
+                onChange={(v) => setIdentity((x) => ({ ...x, id_document_type: v }))}
+                invalid={!!fe("id_document_type")}
+                options={[
+                  { value: "", label: t("auth.chooseIdType") },
+                  { value: "cni", label: t("auth.idTypes.cni") },
+                  { value: "passeport", label: t("auth.idTypes.passeport") },
+                  { value: "carte_sejour", label: t("auth.idTypes.carte_sejour") },
+                ]}
+              />
             </Field>
             <TextInput label={t("auth.idNumber")} value={identity.id_document_number} onChange={set("id_document_number")} error={fe("id_document_number")} />
           </div>
