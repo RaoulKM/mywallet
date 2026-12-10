@@ -51,26 +51,28 @@ export default function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("profile.title")} />
-
-      <section className="wm-dark flex flex-col items-start gap-4 rounded-[28px] px-6 py-6 text-white sm:flex-row sm:items-center">
-        <div className="relative">
-          <Avatar size={84} />
-          <button
-            onClick={() => fileRef.current?.click()}
-            aria-label={t("profile.changePhoto")}
-            className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-forest shadow hover:bg-gold"
-          >
-            <IconEdit size={16} />
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+      <PageHeader title={t("profile.title")}>
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+          <div className="relative">
+            <Avatar size={84} />
+            <button
+              onClick={() => fileRef.current?.click()}
+              aria-label={t("profile.changePhoto")}
+              className="absolute -bottom-1.5 -right-1.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-forest shadow hover:bg-gold"
+            >
+              <IconEdit size={16} />
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+          </div>
+          <div className="flex flex-col items-center gap-1 sm:items-start">
+            <span className="text-[22px] font-extrabold">{user.full_name}</span>
+            <span className="text-[14px] text-mist">{fmtPhone(user.phone)}</span>
+            <span className="text-[13px] text-mist">
+              {t("profile.memberSince", { date: date(user.created_at, locale, { month: "long", year: "numeric" }) })}
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[22px] font-extrabold">{user.full_name}</span>
-          <span className="text-[14px] text-mist">{fmtPhone(user.phone)}</span>
-          <span className="text-[13px] text-mist">{t("profile.memberSince", { date: date(user.created_at, locale, { month: "long", year: "numeric" }) })}</span>
-        </div>
-      </section>
+      </PageHeader>
       {photoError && <Alert>{photoError}</Alert>}
       {notice && <Alert kind="success">{notice}</Alert>}
       {user.sensitive_ops_locked_until && (

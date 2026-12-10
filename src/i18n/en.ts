@@ -2,6 +2,8 @@ const en = {
   common: {
     appName: "MyWallet",
     continue: "Continue",
+    show: "Show",
+    hide: "Hide",
     back: "Back",
     cancel: "Cancel",
     confirm: "Confirm",
@@ -283,6 +285,37 @@ const en = {
     saved: "Saved.",
     securityLock: "Transfers and withdrawals are blocked until {date} (code reset).",
     logoutConfirm: "Log out of MyWallet?",
+  },
+  art: {
+    heroBalance: "Total saved",
+    heroPot: "House project",
+    heroPotSub: "Locked until 15 Jun",
+    heroSent: "Transfer delivered",
+    heroSentSub: "to Jean · MoMo",
+    savings: {
+      title: "Grow your savings, your way",
+      tip1: "Free pots: withdraw at any time",
+      tip2: "Locked pots: available on the date you choose",
+      tip3: "Optional automatic monthly deposit with MoMo",
+    },
+    deposit: {
+      title: "Add money in a few seconds",
+      tip1: "Approve the MoMo request on your phone",
+      tip2: "Your balance updates as soon as MoMo confirms",
+      tip3: "A receipt is ready for every deposit",
+    },
+    withdraw: {
+      title: "Your money, back on your MoMo",
+      tip1: "Always sent to your own MoMo number",
+      tip2: "Locked pots open on their date",
+      tip3: "Download the receipt after each withdrawal",
+    },
+    transfer: {
+      title: "Send money to any MoMo number",
+      tip1: "You pay with MoMo, the recipient is paid automatically",
+      tip2: "If delivery fails, you are refunded automatically",
+      tip3: "Follow every step live",
+    },
   },
   errors: {
     INVALID_CREDENTIALS: "Wrong number or secret code.",

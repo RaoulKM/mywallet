@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatLocalPhone } from "@/lib/format";
-import { IconAlert, IconBack, IconCheck, IconX } from "./icons";
+import { IconAlert, IconBack, IconCheck, IconEye, IconEyeOff, IconX } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-type Variant = "primary" | "secondary" | "gold" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "gold" | "ghost" | "danger" | "glass";
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand text-white hover:bg-forest disabled:bg-brand/50",
@@ -18,6 +18,7 @@ const variants: Record<Variant, string> = {
   gold: "bg-gold text-forest hover:bg-[#f0c13d]",
   ghost: "bg-transparent text-brand hover:bg-brand-soft",
   danger: "bg-white text-danger border-[1.5px] border-danger/30 hover:bg-danger-soft",
+  glass: "bg-white/12 text-white hover:bg-white/20",
 };
 
 export function Button({
@@ -69,7 +70,7 @@ export function Spinner({ className }: { className?: string }) {
 
 export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; htmlFor?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={htmlFor} className="text-[13px] font-semibold text-muted">
         {label}
       </label>
@@ -90,10 +91,45 @@ export function TextInput({
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: string }) {
   const id = useId();
+  const [show, setShow] = useState(false);
+  const isPassword = rest.type === "password";
   return (
     <Field label={label} hint={hint} error={error} htmlFor={id}>
-      <input id={id} {...rest} className={cx(inputClass, error && "border-danger", className)} aria-invalid={!!error} />
+      {isPassword ? (
+        <div className="relative">
+          <input
+            id={id}
+            {...rest}
+            type={show ? "text" : "password"}
+            className={cx(inputClass, "pr-14", error && "border-danger", className)}
+            aria-invalid={!!error}
+          />
+          <RevealButton shown={show} onToggle={() => setShow((v) => !v)} className="absolute right-1.5 top-1/2 -translate-y-1/2" />
+        </div>
+      ) : (
+        <input id={id} {...rest} className={cx(inputClass, error && "border-danger", className)} aria-invalid={!!error} />
+      )}
     </Field>
+  );
+}
+
+/** Eye button that shows or hides a password or secret code. */
+export function RevealButton({ shown, onToggle, className }: { shown: boolean; onToggle: () => void; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-label={shown ? t("common.hide") : t("common.show")}
+      aria-pressed={shown}
+      title={shown ? t("common.hide") : t("common.show")}
+      className={cx("flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-brand-soft hover:text-brand", className)}
+    >
+      {shown ? <IconEyeOff size={19} /> : <IconEye size={19} />}
+    </button>
   );
 }
 
@@ -201,6 +237,8 @@ export function DigitsInput({
   error?: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  const [show, setShow] = useState(false);
+  const masked = secret && !show;
   useEffect(() => {
     if (autoFocus) ref.current?.focus();
   }, [autoFocus]);
@@ -233,11 +271,16 @@ export function DigitsInput({
                 active && "peer-focus:border-brand peer-focus:bg-white",
               )}
             >
-              {ch ? secret ? <span className="h-3 w-3 rounded-full bg-ink" /> : ch : ""}
+              {ch ? masked ? <span className="h-3 w-3 rounded-full bg-ink" /> : ch : ""}
             </span>
           );
         })}
       </div>
+      {secret && (
+        <div className="mt-2 flex justify-center">
+          <RevealButton shown={show} onToggle={() => setShow((v) => !v)} className="relative z-10" />
+        </div>
+      )}
     </div>
   );
 }
@@ -257,20 +300,24 @@ export function PinField({
   error?: boolean;
 }) {
   const id = useId();
+  const [show, setShow] = useState(false);
   return (
     <Field label={label} htmlFor={id}>
-      <input
-        id={id}
-        type="password"
-        inputMode="numeric"
-        autoComplete="current-password"
-        autoFocus={autoFocus}
-        maxLength={6}
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
-        className={cx(inputClass, "text-[22px] tracking-[0.45em]", error && "border-danger")}
-        aria-invalid={error}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          type={show ? "text" : "password"}
+          inputMode="numeric"
+          autoComplete="current-password"
+          autoFocus={autoFocus}
+          maxLength={6}
+          value={value}
+          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          className={cx(inputClass, "pr-14 text-[22px] tracking-[0.45em]", error && "border-danger")}
+          aria-invalid={error}
+        />
+        <RevealButton shown={show} onToggle={() => setShow((v) => !v)} className="absolute right-1.5 top-1/2 -translate-y-1/2" />
+      </div>
     </Field>
   );
 }
@@ -315,27 +362,43 @@ export function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export function PageHeader({ title, subtitle, back, action }: { title: string; subtitle?: string; back?: string; action?: ReactNode }) {
+/** Dark green page band with the logo watermark, as in the mockup. */
+export function PageHeader({
+  title,
+  subtitle,
+  back,
+  action,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  back?: string;
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
   const { t } = useI18n();
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex items-start gap-3">
-        {back && (
-          <Link
-            href={back}
-            aria-label={t("common.back")}
-            className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-white text-ink hover:border-brand/40"
-          >
-            <IconBack size={20} />
-          </Link>
-        )}
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[26px] font-extrabold tracking-tight">{title}</h1>
-          {subtitle && <p className="text-[14.5px] text-muted">{subtitle}</p>}
+    <header className="wm-dark -mx-5 -mt-6 flex flex-col gap-5 rounded-b-[28px] px-5 pb-6 pt-5 text-white lg:mx-0 lg:mt-0 lg:rounded-[28px] lg:px-8 lg:py-7">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          {back && (
+            <Link
+              href={back}
+              aria-label={t("common.back")}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-white transition-colors hover:bg-white/20"
+            >
+              <IconBack size={20} />
+            </Link>
+          )}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="truncate text-[22px] font-extrabold tracking-tight lg:text-[26px]">{title}</h1>
+            {subtitle && <p className="text-[13.5px] text-mist lg:text-[14.5px]">{subtitle}</p>}
+          </div>
         </div>
+        {action && <div className="shrink-0">{action}</div>}
       </div>
-      {action}
-    </div>
+      {children}
+    </header>
   );
 }
 

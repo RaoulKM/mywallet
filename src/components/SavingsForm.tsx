@@ -139,7 +139,7 @@ export function SavingsForm({
           description={t("savings.form.autoDepositDesc")}
         />
         {v.auto_deposit_enabled && (
-          <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,160px)]">
             <AmountInput
               label={t("savings.form.autoAmount")}
               value={v.auto_deposit_amount}

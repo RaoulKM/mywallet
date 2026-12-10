@@ -50,57 +50,59 @@ export default function SavingsDetailPage() {
         back="/savings"
         action={
           active && (
-            <Button variant="secondary" className="h-11" onClick={() => setEditing(true)} aria-label={t("savings.edit")}>
+            <Button variant="glass" className="h-11 px-4" onClick={() => setEditing(true)} aria-label={t("savings.edit")}>
               <IconEdit size={17} />
               <span className="hidden sm:inline">{t("savings.edit")}</span>
             </Button>
           )
         }
-      />
-
-      <section className="wm-dark flex flex-col gap-4 rounded-[28px] px-6 py-6 text-white">
-        <span className="flex items-center gap-2 text-[13px] font-semibold text-gold">
-          {bloquee && s.is_locked ? <IconLock size={16} /> : <IconUnlock size={16} />}
-          {bloquee ? t("savings.bloquee") : t("savings.libre")}
-          {!active && <span className="rounded-full bg-white/10 px-2 py-0.5 text-mist">{t("savings.closed")}</span>}
-        </span>
-        <div className="flex flex-col gap-1">
-          <span className="text-[14px] text-mist">{t("savings.balance")}</span>
-          <span className="num text-[38px] font-extrabold">{money(s.balance, locale, s.currency)}</span>
-        </div>
-        {bloquee && s.unlock_date && (
-          <span className="text-[14px] text-mist">{s.is_locked ? t("savings.unlockOn", { date: date(s.unlock_date, locale) }) : t("savings.unlocked")}</span>
-        )}
-        {s.goal_amount && (
-          <div className="flex flex-col gap-2">
-            <span className="h-2 overflow-hidden rounded-full bg-white/12">
-              <span className="block h-full rounded-full bg-gold" style={{ width: `${Math.min(100, s.progress_percent ?? 0)}%` }} />
-            </span>
-            <span className="text-[13px] text-mist">{t("savings.goalOf", { p: s.progress_percent ?? 0, goal: money(s.goal_amount, locale, s.currency) })}</span>
+      >
+        <section className="flex flex-col gap-4">
+          <span className="flex items-center gap-2 text-[13px] font-semibold text-gold">
+            {bloquee && s.is_locked ? <IconLock size={16} /> : <IconUnlock size={16} />}
+            {bloquee ? t("savings.bloquee") : t("savings.libre")}
+            {!active && <span className="rounded-full bg-white/10 px-2 py-0.5 text-mist">{t("savings.closed")}</span>}
+          </span>
+          <div className="flex flex-col gap-1">
+            <span className="text-[14px] text-mist">{t("savings.balance")}</span>
+            <span className="num text-[38px] font-extrabold">{money(s.balance, locale, s.currency)}</span>
           </div>
-        )}
-        {active && (
-          <div className="mt-1 grid grid-cols-2 gap-2.5 sm:max-w-md">
-            <ButtonLink href={`/deposit?pot=${s.id}`} variant="gold">
-              <IconUp size={19} />
-              {t("savings.deposit")}
-            </ButtonLink>
-            {s.can_withdraw ? (
-              <ButtonLink href={`/withdraw?pot=${s.id}`} className="bg-white/12 hover:bg-white/20">
-                <IconDown size={19} />
-                {t("savings.withdraw")}
-              </ButtonLink>
-            ) : (
-              <span className="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-white/6 px-4 text-[14px] font-semibold text-white/50">
-                <IconLock size={17} />
-                {t("savings.withdraw")}
+          {bloquee && s.unlock_date && (
+            <span className="text-[14px] text-mist">{s.is_locked ? t("savings.unlockOn", { date: date(s.unlock_date, locale) }) : t("savings.unlocked")}</span>
+          )}
+          {s.goal_amount && (
+            <div className="flex flex-col gap-2">
+              <span className="h-2 overflow-hidden rounded-full bg-white/12">
+                <span className="block h-full rounded-full bg-gold" style={{ width: `${Math.min(100, s.progress_percent ?? 0)}%` }} />
               </span>
-            )}
-          </div>
-        )}
-      </section>
+              <span className="text-[13px] text-mist">
+                {t("savings.goalOf", { p: s.progress_percent ?? 0, goal: money(s.goal_amount, locale, s.currency) })}
+              </span>
+            </div>
+          )}
+          {active && (
+            <div className="mt-1 grid grid-cols-2 gap-2.5 sm:max-w-md">
+              <ButtonLink href={`/deposit?pot=${s.id}`} variant="gold">
+                <IconUp size={19} />
+                {t("savings.deposit")}
+              </ButtonLink>
+              {s.can_withdraw ? (
+                <ButtonLink href={`/withdraw?pot=${s.id}`} className="bg-white/12 hover:bg-white/20">
+                  <IconDown size={19} />
+                  {t("savings.withdraw")}
+                </ButtonLink>
+              ) : (
+                <span className="inline-flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-white/6 px-4 text-[14px] font-semibold text-white/50">
+                  <IconLock size={17} />
+                  {t("savings.withdraw")}
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+      </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <div className="flex flex-col gap-3">
           <Card className="flex items-start gap-3 p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">

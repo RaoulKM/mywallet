@@ -22,12 +22,21 @@ export default function SavingsPage() {
         title={t("savings.title")}
         subtitle={t("savings.subtitle")}
         action={
-          <ButtonLink href="/savings/new" className="hidden h-11 sm:inline-flex">
-            <IconPlus size={18} />
-            {t("savings.new")}
-          </ButtonLink>
+          <span className="hidden sm:block">
+            <ButtonLink href="/savings/new" variant="gold" className="h-11 whitespace-nowrap px-4">
+              <IconPlus size={18} />
+              {t("savings.new")}
+            </ButtonLink>
+          </span>
         }
-      />
+      >
+        {data && active.length > 0 && (
+          <div className="flex items-center justify-between rounded-[20px] bg-white/10 px-5 py-4">
+            <span className="text-[14px] text-mist">{t("home.totalSaved")}</span>
+            <span className="num text-[24px] font-extrabold">{money(total, locale)}</span>
+          </div>
+        )}
+      </PageHeader>
       {loading && !data ? (
         <Loading />
       ) : error && !data ? (
@@ -46,10 +55,6 @@ export default function SavingsPage() {
         />
       ) : (
         <>
-          <div className="wm-dark flex items-center justify-between rounded-[24px] px-6 py-5 text-white">
-            <span className="text-[14px] text-mist">{t("home.totalSaved")}</span>
-            <span className="num text-[26px] font-extrabold">{money(total, locale)}</span>
-          </div>
           <ButtonLink href="/savings/new" className="sm:hidden">
             <IconPlus size={18} />
             {t("savings.new")}

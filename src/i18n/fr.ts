@@ -4,6 +4,8 @@ const fr: Dictionary = {
   common: {
     appName: "MyWallet",
     continue: "Continuer",
+    show: "Afficher",
+    hide: "Masquer",
     back: "Retour",
     cancel: "Annuler",
     confirm: "Confirmer",
@@ -285,6 +287,37 @@ const fr: Dictionary = {
     saved: "Enregistré.",
     securityLock: "Transferts et retraits bloqués jusqu'au {date} (code réinitialisé).",
     logoutConfirm: "Se déconnecter de MyWallet ?",
+  },
+  art: {
+    heroBalance: "Total épargné",
+    heroPot: "Projet maison",
+    heroPotSub: "Bloquée jusqu'au 15 juin",
+    heroSent: "Transfert livré",
+    heroSentSub: "à Jean · MoMo",
+    savings: {
+      title: "Faites grandir votre épargne",
+      tip1: "Épargne libre : retrait à tout moment",
+      tip2: "Épargne bloquée : disponible à la date choisie",
+      tip3: "Versement automatique mensuel par MoMo, si vous le souhaitez",
+    },
+    deposit: {
+      title: "Épargnez en quelques secondes",
+      tip1: "Validez la demande MoMo sur votre téléphone",
+      tip2: "Votre solde se met à jour dès la confirmation MoMo",
+      tip3: "Un reçu est prêt pour chaque versement",
+    },
+    withdraw: {
+      title: "Votre argent, de retour sur votre MoMo",
+      tip1: "Toujours envoyé sur votre propre numéro MoMo",
+      tip2: "Les épargnes bloquées s'ouvrent à leur date",
+      tip3: "Téléchargez le reçu après chaque retrait",
+    },
+    transfer: {
+      title: "Envoyez de l'argent vers tout numéro MoMo",
+      tip1: "Vous payez par MoMo, le destinataire est payé automatiquement",
+      tip2: "Si la livraison échoue, vous êtes remboursé automatiquement",
+      tip3: "Suivez chaque étape en direct",
+    },
   },
   errors: {
     INVALID_CREDENTIALS: "Numéro ou code secret incorrect.",

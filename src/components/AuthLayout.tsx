@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { IconBack, IconShield } from "./icons";
 import { LangSwitch, LogoMark, Wordmark } from "./brand";
+import { AuthHero } from "./Illustrations";
 import { cx } from "./ui";
 
 /** Dark green band with the logo watermark, then a white sheet holding the form (mockup auth screens). */
@@ -28,7 +29,7 @@ export function AuthLayout({
   return (
     <div className="wm-dark flex min-h-dvh flex-col lg:flex-row">
       {/* Brand panel: full height on desktop, top band on mobile */}
-      <div className="flex flex-col gap-5 px-6 pb-8 pt-6 text-white lg:w-[44%] lg:justify-between lg:px-14 lg:py-12">
+      <div className="flex flex-col gap-5 px-6 pb-8 pt-6 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-[46%] lg:justify-between lg:gap-8 lg:px-12 lg:py-10 xl:px-16">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
             <LogoMark size={44} />
@@ -36,10 +37,17 @@ export function AuthLayout({
           </Link>
           <LangSwitch dark />
         </div>
-        <div className="hidden max-w-md flex-col gap-4 lg:flex">
-          <p className="text-[38px] font-extrabold leading-tight">{t("auth.heroTitle")}</p>
-          <span className="h-1 w-16 rounded-full bg-gold" />
-          <p className="text-[16px] text-mist">{t("auth.signupSubtitle")}</p>
+        <div className="flex flex-col gap-2 pt-3 lg:hidden">
+          <h1 className="text-[27px] font-extrabold leading-tight tracking-tight">{title}</h1>
+          {subtitle && <p className="text-[14.5px] text-mist">{subtitle}</p>}
+        </div>
+        <div className="hidden flex-col gap-8 lg:flex">
+          <AuthHero className="[@media(max-height:760px)]:hidden" />
+          <div className="flex max-w-md flex-col gap-3">
+            <p className="text-[32px] font-extrabold leading-tight xl:text-[36px]">{t("auth.heroTitle")}</p>
+            <span className="h-1 w-16 rounded-full bg-gold" />
+            <p className="text-[15.5px] text-mist">{t("auth.signupSubtitle")}</p>
+          </div>
         </div>
         <span className="hidden items-center gap-2 text-[13px] text-mist lg:flex">
           <IconShield size={16} className="text-gold" />
@@ -72,8 +80,8 @@ export function AuthLayout({
               ))}
             </ol>
           )}
-          <div className="flex flex-col gap-2">
-            <h1 className="text-[28px] font-extrabold tracking-tight">{title}</h1>
+          <div className="hidden flex-col gap-2 lg:flex">
+            <h2 className="text-[28px] font-extrabold tracking-tight">{title}</h2>
             {subtitle && <p className="text-[15px] text-muted">{subtitle}</p>}
           </div>
           {children}

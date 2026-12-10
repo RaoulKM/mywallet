@@ -83,7 +83,7 @@ export default function HistoryPage() {
         title={t("history.title")}
         subtitle={t("history.subtitle")}
         action={
-          <Button variant="secondary" className="h-11" onClick={() => setExportOpen(true)} aria-label={t("history.export")}>
+          <Button variant="glass" className="h-11 px-4" onClick={() => setExportOpen(true)} aria-label={t("history.export")}>
             <IconFile size={18} />
             <span className="hidden sm:inline">{t("history.export")}</span>
           </Button>
