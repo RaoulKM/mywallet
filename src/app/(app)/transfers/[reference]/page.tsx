@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { LoadError, Loading } from "@/components/blocks";
 import { IconFile, IconSend } from "@/components/icons";
+import { ApproveOnPhone } from "@/components/ApproveOnPhone";
 import { StatusScreen, type Tone } from "@/components/StatusScreen";
 import { Alert, Button, ButtonLink, Card, cx, Row, StatusBadge } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -97,6 +98,7 @@ export default function TransferStatusPage() {
           ))}
         </ol>
       )}
+      {tr.status === "pending" && !incoming && <ApproveOnPhone amount={money(tr.total, locale, tr.currency)} />}
       <Card className="px-5 py-2">
         <Row label={t("common.status")}>
           <StatusBadge status={tr.status} />

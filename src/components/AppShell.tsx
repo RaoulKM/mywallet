@@ -1,23 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/lib/auth";
 import { initials } from "@/lib/format";
-import { IconClock, IconHome, IconLogout, IconMoon, IconSafe, IconSend, IconSun, IconUser } from "./icons";
+import { IconClock, IconDown, IconHome, IconLogout, IconMoon, IconSafe, IconSearch, IconSend, IconSun, IconUser } from "./icons";
+import { NotificationBell } from "./Notifications";
+import { NotificationsProvider } from "@/lib/notifications";
 import { useTheme } from "@/lib/theme";
 import { LangSwitch, LogoMark, Wordmark } from "./brand";
 import { cx } from "./ui";
-
-const NAV = [
-  { href: "/home", key: "nav.home", Icon: IconHome },
-  { href: "/savings", key: "nav.savings", Icon: IconSafe },
-  { href: "/transfer", key: "nav.transfer", Icon: IconSend },
-  { href: "/history", key: "nav.history", Icon: IconClock },
-  { href: "/profile", key: "nav.profile", Icon: IconUser },
-];
 
 export function Avatar({ size = 44, className }: { size?: number; className?: string }) {
   const { user } = useAuth();
@@ -27,7 +22,7 @@ export function Avatar({ size = 44, className }: { size?: number; className?: st
   }
   return (
     <span
-      className={cx("flex shrink-0 items-center justify-center rounded-2xl bg-gold font-extrabold text-forest", className)}
+      className={cx("flex shrink-0 items-center justify-center rounded-2xl bg-gold font-semibold text-forest", className)}
       style={{ width: size, height: size, fontSize: size * 0.32 }}
     >
       {initials(user?.first_name, user?.last_name)}
@@ -55,80 +50,149 @@ export function ThemeButton({ className }: { className?: string }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user, signOut } = useAuth();
-  const active = (href: string) => pathname === href || pathname.startsWith(href + "/") || (href === "/transfer" && pathname.startsWith("/transfers"));
+  const { dark, toggle } = useTheme();
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const active = (href: string) => (href.includes("?") ? false : pathname === href) || pathname.startsWith(href + "/") || (href === "/transfer" && pathname.startsWith("/transfers"));
+  const today = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Douala" }).format(new Date());
+
+  const side = [
+    { href: "/home", label: t("nav.home"), Icon: IconHome },
+    { href: "/savings", label: t("nav.savingsLong"), Icon: IconSafe },
+    { href: "/transfer", label: t("nav.transfers"), Icon: IconSend },
+    { href: "/history", label: t("nav.history"), Icon: IconClock },
+    { href: "/history?export=1", label: t("nav.statements"), Icon: IconDown },
+    { href: "/profile", label: t("nav.profileLong"), Icon: IconUser },
+  ];
 
   return (
-    <div className="mw-themed min-h-dvh bg-surface text-ink lg:flex">
-      {/* Desktop sidebar */}
-      <aside className="wm-dark sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col justify-between px-5 py-7 text-white lg:flex">
-        <div className="flex flex-col gap-9">
-          <Link href="/home" className="flex items-center gap-3 px-2">
-            <LogoMark size={44} />
-            <Wordmark className="text-[20px] text-white" />
-          </Link>
-          <nav className="flex flex-col gap-1">
-            {NAV.map(({ href, key, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active(href) ? "page" : undefined}
-                className={cx(
-                  "flex h-12 items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold transition-colors",
-                  active(href) ? "bg-white text-forest" : "text-white/80 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <Icon size={21} className={active(href) ? "text-brand" : undefined} />
-                {t(key)}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <LangSwitch dark />
-            <ThemeButton />
+    <NotificationsProvider>
+      <div className="mw-themed min-h-dvh bg-ground text-ink lg:flex">
+        {/* Desktop sidebar (light, as in the v2 web mockup) */}
+        <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col justify-between border-r border-line bg-surface px-4 py-6 lg:flex">
+          <div className="flex flex-col gap-8">
+            <Link href="/home" className="flex items-center gap-2.5 px-2">
+              <LogoMark size={36} />
+              <Wordmark className="text-[18px]" />
+            </Link>
+            <nav className="flex flex-col gap-0.5">
+              {side.map(({ href, label, Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active(href) ? "page" : undefined}
+                  className={cx(
+                    "flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] transition-colors",
+                    active(href) ? "bg-brand-soft font-semibold text-brand-strong dark:text-white" : "font-medium text-muted hover:bg-field hover:text-ink",
+                  )}
+                >
+                  <Icon size={18} className={active(href) ? "text-brand" : undefined} />
+                  {label}
+                </Link>
+              ))}
+            </nav>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
-            <Avatar size={40} />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[14px] font-bold">{user?.full_name}</span>
-              <span className="truncate text-[12px] text-mist">MoMo</span>
+          <div className="flex flex-col gap-3">
+            <div className="wm-dark flex flex-col gap-2 rounded-[18px] p-4 text-white">
+              <span className="text-[14px] font-semibold">{t("nav.appTitle")}</span>
+              <span className="text-[12px] leading-snug text-mist">{t("nav.appText")}</span>
+              <Link href="/#app" className="mt-1 inline-flex h-8 w-fit items-center rounded-full bg-gold px-3.5 text-[12.5px] font-semibold text-forest hover:bg-[#c8f06a]">
+                {t("nav.appCta")}
+              </Link>
+            </div>
+            <div className="flex items-center justify-between gap-2 px-1">
+              <LangSwitch />
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={dark ? t("profile.themeLight") : t("profile.themeDark")}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-field hover:text-ink"
+              >
+                {dark ? <IconSun size={18} /> : <IconMoon size={18} />}
+              </button>
             </div>
             <button
               onClick={() => signOut()}
-              aria-label={t("nav.logout")}
-              title={t("nav.logout")}
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-white/80 hover:bg-white/10 hover:text-white"
+              className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-danger hover:bg-danger-soft"
             >
-              <IconLogout size={19} />
+              <IconLogout size={18} />
+              {t("nav.logout")}
             </button>
           </div>
+        </aside>
+
+        {/* Content */}
+        <div className="flex min-w-0 flex-1 flex-col pb-28 lg:pb-0">
+          {/* Desktop top bar: date + greeting, search, bell, avatar (v2 web mockup) */}
+          <div className="hidden items-center justify-between gap-4 px-10 pt-6 lg:flex">
+            <div className="flex flex-col leading-tight">
+              <span className="text-[13px] capitalize text-muted">{today}</span>
+              <span className="text-[21px] font-semibold">
+                {pathname === "/home" ? t("home.hello", { name: user?.first_name ?? "" }) : (side.find((i) => active(i.href))?.label ?? t("home.hello", { name: user?.first_name ?? "" }))}
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <form
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  router.push(`/history${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`);
+                }}
+                className="flex h-11 w-[280px] items-center gap-2 rounded-xl border border-line bg-surface px-3.5 text-muted focus-within:border-brand xl:w-[320px]"
+              >
+                <IconSearch size={17} />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t("nav.search")}
+                  aria-label={t("nav.search")}
+                  className="min-w-0 flex-1 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-muted"
+                />
+              </form>
+              <NotificationBell />
+              <Link href="/profile" aria-label={t("nav.profile")} title={user?.full_name}>
+                <Avatar size={42} className="rounded-xl" />
+              </Link>
+            </div>
+          </div>
+          <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-6 lg:px-10 lg:py-6">{children}</main>
         </div>
-      </aside>
 
-      {/* Content */}
-      <div className="wm-light flex min-w-0 flex-1 flex-col pb-24 lg:pb-0">
-        <main className="mx-auto w-full max-w-[1040px] flex-1 px-5 py-6 lg:px-10 lg:py-10">{children}</main>
-      </div>
-
-      {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-line bg-surface px-1.5 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 lg:hidden">
-        {NAV.map(({ href, key, Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active(href) ? "page" : undefined}
-            className={cx("flex min-w-16 flex-col items-center gap-1 py-1 text-[11.5px]", active(href) ? "font-bold text-brand" : "font-medium text-muted")}
-          >
-            <span className={cx("flex h-[30px] w-[50px] items-center justify-center rounded-full", active(href) && "bg-brand-soft")}>
+        {/* Mobile bottom nav with the floating "send" button */}
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-end border-t border-line bg-surface px-1 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 lg:hidden">
+          {[side[0], side[1]].map(({ href, Icon }, k) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active(href) ? "page" : undefined}
+              className={cx("flex flex-col items-center gap-1 py-1 text-[11px]", active(href) ? "font-semibold text-brand" : "font-medium text-muted")}
+            >
               <Icon size={21} />
-            </span>
-            {t(key)}
+              {k === 0 ? t("nav.home") : t("nav.savings")}
+            </Link>
+          ))}
+          <Link
+            href="/transfer"
+            aria-label={t("nav.transfer")}
+            className="mx-auto -mt-8 flex h-[58px] w-[58px] items-center justify-center rounded-full border-4 border-ground bg-brand text-white shadow-[0_10px_24px_rgba(11,74,47,.35)]"
+          >
+            <IconSend size={23} />
           </Link>
-        ))}
-      </nav>
-    </div>
+          {[side[3], side[5]].map(({ href, Icon }, k) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active(href) ? "page" : undefined}
+              className={cx("flex flex-col items-center gap-1 py-1 text-[11px]", active(href) ? "font-semibold text-brand" : "font-medium text-muted")}
+            >
+              <Icon size={21} />
+              {k === 0 ? t("nav.history") : t("nav.profile")}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </NotificationsProvider>
   );
 }

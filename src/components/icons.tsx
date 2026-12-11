@@ -22,11 +22,12 @@ export const IconHome = (p: P) => (
     <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
   </svg>
 );
+// Savings = piggy bank (maquette v2)
 export const IconSafe = (p: P) => (
   <svg {...base(p)}>
-    <rect x="3" y="4" width="18" height="16" rx="3" />
-    <circle cx="12" cy="12" r="3.5" />
-    <path d="M7 20v1.5M17 20v1.5" />
+    <path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.2 3.2 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z" />
+    <path d="M16 10h.01" />
+    <path d="M2 8v1a2 2 0 0 0 2 2h1" />
   </svg>
 );
 export const IconSend = (p: P) => (
@@ -228,5 +229,42 @@ export const IconBackspace = (p: P) => (
 export const IconKeyboardDown = (p: P) => (
   <svg {...base(p)}>
     <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+export const IconBell = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+  </svg>
+);
+export const IconSearch = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </svg>
+);
+export const IconFingerprint = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 10a2 2 0 0 0-2 2c0 1-.1 2.5-.26 4" />
+    <path d="M14 13.1c0 2.4 0 6.4-1 8.9" />
+    <path d="M17.3 21c.12-.6.43-2.3.5-3" />
+    <path d="M2 12a10 10 0 0 1 18-6" />
+    <path d="M21.8 16c.2-2 .13-5.35 0-6" />
+    <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+    <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+    <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+  </svg>
+);
+export const IconDownload = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 4v11m0 0-4-4m4 4 4-4" />
+    <path d="M5 20h14" />
+  </svg>
+);
+export const IconInfo = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
   </svg>
 );

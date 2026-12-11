@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { date, dateTime, money } from "@/lib/format";
 import type { HistoryItem, SavingsAccount } from "@/lib/types";
-import { IconDown, IconIn, IconLock, IconSend, IconUnlock, IconUp } from "./icons";
+import { IconChevron, IconDown, IconIn, IconLock, IconSafe, IconSend, IconUnlock, IconUp } from "./icons";
 import { Alert, Button, cx, StatusBadge } from "./ui";
 
 export function SavingsCard({ s, hidden }: { s: SavingsAccount; hidden?: boolean }) {
@@ -39,6 +40,67 @@ export function SavingsCard({ s, hidden }: { s: SavingsAccount; hidden?: boolean
         </span>
       )}
     </Link>
+  );
+}
+
+/** Savings pot card of the web "Mes épargnes" page (v2 mockup): piggy, name, kind, amount, progress, Verser / Retirer. */
+export function SavingsPotCard({ s, hidden }: { s: SavingsAccount; hidden?: boolean }) {
+  const { t, locale } = useI18n();
+  const locked = s.type === "bloquee";
+  const closed = s.status !== "active";
+  const pct = s.goal_amount ? Math.min(100, s.progress_percent ?? 0) : null;
+  const sub = locked
+    ? s.unlock_date
+      ? s.is_locked
+        ? t("savings.bloqueeHint", { date: date(s.unlock_date, locale) })
+        : t("savings.unlocked")
+      : t("savings.bloquee")
+    : t("savings.libreHint");
+  const canWithdraw = !closed && (!locked || !s.is_locked) && s.balance > 0;
+  return (
+    <div className={cx("flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5", closed && "opacity-70")}>
+      <Link href={`/savings/${s.id}`} className="flex items-start gap-3">
+        <span className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", locked ? "bg-gold-soft text-gold-ink" : "bg-brand-soft text-brand")}>
+          <IconSafe size={20} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-semibold">{s.name}</span>
+          <span className="truncate text-[12px] text-muted">{sub}</span>
+        </span>
+        <span className={cx("shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold", closed ? "bg-field text-muted" : locked ? "bg-gold-soft text-gold-ink" : "bg-brand-soft text-brand")}>
+          {closed ? t("savings.closed") : locked ? t("savings.bloquee") : t("savings.libre")}
+        </span>
+      </Link>
+      <span className="num flex items-baseline gap-1.5 text-[26px] font-semibold">
+        {hidden ? "••••••" : money(s.balance, locale, "").trim()}
+        <span className="text-[12px] font-medium text-muted">FCFA</span>
+      </span>
+      <span className="flex flex-col gap-2">
+        <span className="h-1.5 overflow-hidden rounded-full bg-field">
+          <span className="block h-full rounded-full bg-brand" style={{ width: `${pct ?? (s.balance > 0 ? 100 : 0)}%` }} />
+        </span>
+        <span className="text-[12px] text-muted">
+          {s.goal_amount ? t("savings.goalOf", { p: s.progress_percent ?? 0, goal: money(s.goal_amount, locale, s.currency) }) : t("savings.noGoal")}
+        </span>
+      </span>
+      {!closed && (
+        <div className="grid grid-cols-2 items-center gap-2">
+          <Link href={`/deposit?pot=${s.id}`} className="mw-press inline-flex h-10 items-center justify-center rounded-xl bg-brand text-[14px] font-semibold text-white hover:bg-brand-strong">
+            {t("savings.deposit")}
+          </Link>
+          {canWithdraw ? (
+            <Link href={`/withdraw?pot=${s.id}`} className="inline-flex h-10 items-center justify-center rounded-xl text-[14px] font-semibold text-brand hover:bg-brand-soft">
+              {t("savings.withdraw")}
+            </Link>
+          ) : (
+            <span className="inline-flex h-10 items-center justify-center gap-1.5 text-[13px] text-muted">
+              {locked && s.is_locked ? <IconLock size={14} /> : null}
+              {locked && s.is_locked ? t("savings.bloquee") : t("savings.withdraw")}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -197,5 +259,105 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
         {t("common.retry")}
       </Button>
     </div>
+  );
+}
+
+/** Horizontal carousel that shows it scrolls: arrows, dots, next card peeking and a fade on the right edge. */
+export function Carousel({ children, label, count }: { children: React.ReactNode; label: string; count: number }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [index, setIndex] = React.useState(0);
+  const [edge, setEdge] = React.useState({ start: true, end: count <= 1 });
+  const { t } = useI18n();
+
+  const update = React.useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const step = card ? card.offsetWidth + 12 : el.clientWidth;
+    setIndex(Math.min(count - 1, Math.round(el.scrollLeft / step)));
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+  }, [count]);
+
+  React.useEffect(() => {
+    update();
+    const el = ref.current;
+    el?.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [update]);
+
+  const go = (dir: 1 | -1) => {
+    const el = ref.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    el?.scrollBy({ left: dir * (card ? card.offsetWidth + 12 : 280), behavior: "smooth" });
+  };
+
+  return (
+    <div className="flex flex-col gap-3" role="region" aria-roledescription="carousel" aria-label={label}>
+      <div className="relative">
+        <div ref={ref} className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {children}
+        </div>
+        {!edge.end && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-ground to-transparent" />}
+      </div>
+      {count > 1 && (
+        <div className="flex items-center justify-between">
+          <div className="flex gap-1.5" aria-hidden>
+            {Array.from({ length: count }, (_, k) => (
+              <span key={k} className={cx("h-1.5 rounded-full transition-all", k === index ? "w-5 bg-brand" : "w-1.5 bg-line")} />
+            ))}
+          </div>
+          <div className="flex gap-1.5">
+            <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label={t("home.prev")} className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink disabled:opacity-40">
+              <IconChevron size={16} className="rotate-180" />
+            </button>
+            <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label={t("home.next")} className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink disabled:opacity-40">
+              <IconChevron size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Dark green savings tile used in carousels (maquette v2). */
+export function SavingsTile({ s, hidden }: { s: SavingsAccount; hidden?: boolean }) {
+  const { t, locale } = useI18n();
+  const locked = s.type === "bloquee";
+  return (
+    <Link
+      href={`/savings/${s.id}`}
+      className="flex w-[78%] shrink-0 snap-start flex-col gap-3 rounded-[18px] bg-gradient-to-br from-forest to-forest-2 p-4 text-white transition-transform hover:-translate-y-0.5 sm:w-[260px]"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-medium">
+          {locked && s.is_locked ? <IconLock size={15} className="shrink-0" /> : <IconUnlock size={15} className="shrink-0" />}
+          <span className="truncate">{s.name}</span>
+        </span>
+        <span className={cx("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium", locked ? "bg-gold text-forest" : "bg-white/15 text-white")}>
+          {locked ? t("savings.bloquee") : t("savings.libre")}
+        </span>
+      </span>
+      <span className="flex items-baseline gap-1.5">
+        <span className="num text-[24px] font-semibold">{hidden ? "••••••" : money(s.balance, locale, "").trim()}</span>
+        <span className="text-[11.5px] text-mist">{s.goal_amount && !hidden ? `FCFA / ${money(s.goal_amount, locale, "").trim()}` : "FCFA"}</span>
+      </span>
+      {s.goal_amount ? (
+        <span className="h-1.5 overflow-hidden rounded-full bg-white/15">
+          <span className="block h-full rounded-full bg-gold" style={{ width: `${Math.min(100, s.progress_percent ?? 0)}%` }} />
+        </span>
+      ) : null}
+      <span className="text-[12px] text-mist">
+        {locked && s.unlock_date
+          ? s.is_locked
+            ? t("savings.bloqueeHint", { date: date(s.unlock_date, locale) })
+            : t("savings.unlocked")
+          : t("savings.libreHint")}
+      </span>
+    </Link>
   );
 }

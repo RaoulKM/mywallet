@@ -84,9 +84,9 @@ export default function DepositPage() {
                   ))}
                 </div>
                 <Alert kind="info">
-                  <span className="flex items-center gap-2">
-                    <IconPhone size={16} />
-                    {t("transfer.status.pending.title")}
+                  <span className="flex items-start gap-2">
+                    <IconPhone size={16} className="mt-0.5 shrink-0" />
+                    {t("approve.before")}
                   </span>
                 </Alert>
                 {err && <Alert>{err}</Alert>}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { formatLocalPhone } from "@/lib/format";
+import { formatLocalPhone, isMtnLocal } from "@/lib/format";
 import { useKeypad } from "./Keypad";
 import { IconAlert, IconBack, IconCheck, IconEye, IconEyeOff, IconX } from "./icons";
 
@@ -16,7 +16,7 @@ type Variant = "primary" | "secondary" | "gold" | "ghost" | "danger" | "glass";
 const variants: Record<Variant, string> = {
   primary: "bg-brand text-white hover:bg-forest disabled:bg-brand/50 dark:bg-[#1c774c] dark:hover:bg-[#165f3d] dark:disabled:bg-[#1c774c]/50",
   secondary: "bg-surface text-ink border-[1.5px] border-line hover:border-brand/40",
-  gold: "bg-gold text-forest hover:bg-[#f0c13d]",
+  gold: "bg-gold text-forest hover:bg-[#c8f06a]",
   ghost: "bg-transparent text-brand hover:bg-brand-soft",
   danger: "bg-surface text-danger border-[1.5px] border-danger/30 hover:bg-danger-soft",
   glass: "bg-white/12 text-white hover:bg-white/20",
@@ -140,17 +140,21 @@ export function PhoneInput({
   onChange,
   error,
   autoFocus,
+  mtnOnly = true,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   error?: string;
   autoFocus?: boolean;
+  /** Flags non-MTN numbers as soon as the prefix shows it (MyWallet is MTN MoMo only). */
+  mtnOnly?: boolean;
 }) {
   const id = useId();
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const kp = useKeypad({ ref: inputRef, value, apply: onChange, max: 9, label });
+  if (mtnOnly && !error && isMtnLocal(value) === false) error = t("errors.OPERATOR_NOT_SUPPORTED");
   return (
     <Field label={label} error={error} htmlFor={id}>
       <div

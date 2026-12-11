@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { IconBack, IconShield } from "./icons";
 import { LangSwitch, LogoMark, Wordmark } from "./brand";
-import { AuthHero } from "./Illustrations";
 import { cx } from "./ui";
 
 /** Dark green band with the logo watermark, then a white sheet holding the form (mockup auth screens). */
@@ -38,24 +37,28 @@ export function AuthLayout({
           <LangSwitch dark />
         </div>
         <div className="flex flex-col gap-2 pt-3 lg:hidden">
-          <h1 className="text-[27px] font-extrabold leading-tight tracking-tight">{title}</h1>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-tight">{title}</h1>
           {subtitle && <p className="text-[14.5px] text-mist">{subtitle}</p>}
         </div>
         <div className="hidden flex-col gap-8 lg:flex">
-          <AuthHero className="[@media(max-height:760px)]:hidden" />
-          <div className="flex max-w-md flex-col gap-3">
-            <p className="font-display text-[32px] font-extrabold leading-tight xl:text-[36px]">{t("auth.heroTitle")}</p>
-            <span className="h-1 w-16 rounded-full bg-gold" />
-            <p className="text-[15.5px] text-mist">{t("auth.signupSubtitle")}</p>
+          <div className="flex max-w-lg flex-col gap-4">
+            <p className="text-[38px] font-semibold leading-[1.12] tracking-tight xl:text-[44px]">
+              {t("auth.heroLine1")} <span className="text-gold">{t("auth.heroLine2")}</span>
+            </p>
+            <p className="max-w-md text-[15px] text-mist">{t("auth.heroText")}</p>
           </div>
         </div>
-        <span className="hidden items-center gap-2 text-[13px] text-mist lg:flex">
-          <IconShield size={16} className="text-gold" />
-          {t("common.secureFooter")}
-        </span>
+        <div className="hidden flex-wrap gap-2 lg:flex">
+          {[t("auth.chipPin"), t("auth.chipLogout"), t("auth.chipEncrypted")].map((c) => (
+            <span key={c} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-[12.5px] text-mist">
+              <IconShield size={14} className="text-gold" />
+              {c}
+            </span>
+          ))}
+        </div>
       </div>
 
-      <div className="flex flex-1 flex-col rounded-t-[28px] bg-surface lg:items-center lg:justify-center lg:rounded-none lg:rounded-l-[36px]">
+      <div className="flex flex-1 flex-col rounded-t-[28px] bg-surface lg:items-center lg:justify-center lg:rounded-none lg:rounded-l-[32px] lg:bg-ground">
         <div className="flex w-full max-w-[460px] flex-1 flex-col gap-6 px-5 pb-8 pt-7 lg:flex-none lg:px-0 lg:py-12">
           {(back || onBack) && (
             <div>
@@ -81,7 +84,7 @@ export function AuthLayout({
             </ol>
           )}
           <div className="hidden flex-col gap-2 lg:flex">
-            <h2 className="text-[28px] font-extrabold tracking-tight">{title}</h2>
+            <h2 className="text-[26px] font-semibold tracking-tight">{title}</h2>
             {subtitle && <p className="text-[15px] text-muted">{subtitle}</p>}
           </div>
           {children}

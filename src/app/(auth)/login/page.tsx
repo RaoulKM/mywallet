@@ -9,7 +9,7 @@ import { Alert, Button, PhoneInput, PinField } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api } from "@/lib/api";
 import { useAuth, useRedirectIfSignedIn } from "@/lib/auth";
-import { toMsisdn } from "@/lib/format";
+import { deviceLabel, isMtnLocal, toMsisdn } from "@/lib/format";
 import type { User } from "@/lib/types";
 
 export default function LoginPage() {
@@ -35,10 +35,11 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     if (phone.length !== 9) return setError(t("errors.INVALID_PHONE"));
+    if (isMtnLocal(phone) === false) return setError(t("errors.OPERATOR_NOT_SUPPORTED"));
     if (pin.length < 4) return setError(t("auth.pinTooShort"));
     setLoading(true);
     try {
-      const res = await api.post<{ token: string; user: User }>("/auth/login", { phone: toMsisdn(phone), pin, device_name: "web" });
+      const res = await api.post<{ token: string; user: User }>("/auth/login", { phone: toMsisdn(phone), pin, device_name: deviceLabel() });
       setEntering(true);
       signIn(res.token, res.user);
       setTimeout(() => router.replace("/home"), 900);

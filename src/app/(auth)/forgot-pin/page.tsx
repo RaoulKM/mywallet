@@ -9,7 +9,7 @@ import { IconShield } from "@/components/icons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, ApiError } from "@/lib/api";
 import { useRedirectIfSignedIn } from "@/lib/auth";
-import { toMsisdn } from "@/lib/format";
+import { isMtnLocal, toMsisdn } from "@/lib/format";
 
 type Step = "phone" | "otp" | "identity" | "pin" | "done";
 const ORDER: Step[] = ["phone", "otp", "identity", "pin"];
@@ -31,6 +31,7 @@ export default function ForgotPinPage() {
     e.preventDefault();
     setError("");
     if (phone.length !== 9) return setError(t("errors.INVALID_PHONE"));
+    if (isMtnLocal(phone) === false) return setError(t("errors.OPERATOR_NOT_SUPPORTED"));
     setLoading(true);
     try {
       setSent(await api.post<OtpSent>("/auth/otp/request", { phone: msisdn, purpose: "pin_reset" }));

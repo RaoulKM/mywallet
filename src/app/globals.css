@@ -4,25 +4,32 @@
 @custom-variant dark (&:where(.dark .mw-themed, .dark .mw-themed *));
 
 @theme {
-  --color-forest: #062f1e; /* dark bands */
-  --color-forest-2: #0a4029;
-  --color-brand: #0d5c3a; /* actions */
-  --color-brand-soft: #e6f0ea;
-  --color-gold: #e9b526; /* accents */
-  --color-gold-soft: #fbf1d3;
-  --color-gold-ink: #7a5600;
-  --color-ink: #0b1f16;
-  --color-muted: #5c6a63;
-  --color-mist: #b9d3c4;
-  --color-line: #e3e8e4;
-  --color-field: #f3f5f2;
-  --color-surface: #ffffff; /* cards, sheets, page ground */
-  --color-danger: #b42318;
+  /* Palette v2 (maquette approuvée le 11/12/2026) : vert profond + vert action + citron vert */
+  --color-forest: #0b4a2f; /* bandeaux sombres */
+  --color-forest-2: #13704a;
+  --color-brand: #2f7d55; /* actions */
+  --color-brand-strong: #0e4d31;
+  --color-brand-soft: #e5f0e9;
+  --color-gold: #b8e94a; /* accent citron vert (ancien or) */
+  --color-gold-soft: #eef7d6;
+  --color-gold-ink: #4d6b12;
+  --color-ink: #14221b;
+  --color-muted: #5e6e66;
+  --color-mist: #cfe6d8;
+  --color-line: #e3e9e5;
+  --color-field: #f1f5f2;
+  --color-ground: #eef2ef; /* fond des écrans */
+  --color-surface: #ffffff; /* cartes, feuilles */
+  --color-danger: #c0392b;
   --color-danger-soft: #fdecea;
-  --color-info: #1f5fbf;
-  --color-info-soft: #e7effb;
-  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --color-info: #2563a8;
+  --color-info-soft: #e8f0fa;
+  --font-sans: var(--font-bank), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-bank), ui-sans-serif, system-ui, sans-serif;
+  /* Typo plus douce : jamais plus épais que 600 */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
   --radius-card: 18px;
 }
 
@@ -34,16 +41,18 @@ body {
 
 /* Dark theme: same tokens, night values. Bands (forest) and gold keep the brand. */
 .dark .mw-themed {
+  --color-ground: #0a140f;
   --color-surface: #0e1a14;
   --color-field: #15241c;
   --color-line: #24372d;
   --color-ink: #e8f0eb;
   --color-muted: #9aaca2;
-  --color-brand: #2f9e6a;
+  --color-brand: #3fa36f;
+  --color-brand-strong: #2f7d55;
   --color-brand-soft: #143826;
   --color-forest: #08261a;
-  --color-gold-soft: #3a3011;
-  --color-gold-ink: #f0c75a;
+  --color-gold-soft: #26330f;
+  --color-gold-ink: #c8f06a;
   --color-danger: #ff8a7a;
   --color-danger-soft: #3a1714;
   --color-info: #8fb6f5;
@@ -52,7 +61,7 @@ body {
   color-scheme: dark;
 }
 .dark body:has(.mw-themed) {
-  background: #0e1a14;
+  background: #0a140f;
 }
 .dark .mw-themed .wm-light {
   background-image: none;
@@ -125,16 +134,20 @@ h3,
 body {
   line-height: 1.55;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "cv11", "ss01";
+  font-feature-settings: normal;
 }
 
 /* Logo watermark in the backgrounds (premium bank look from the mockup) */
 .wm-dark {
   background-color: var(--color-forest);
-  background-image: url("/watermark-light.png");
+  background-image:
+    url("/watermark-light.png"),
+    radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.12) 0 90px, transparent 91px),
+    radial-gradient(circle at 104% 96%, rgba(184, 233, 74, 0.26) 0 150px, transparent 151px),
+    linear-gradient(160deg, #0b4a2f 0%, #13704a 60%, #2a9a62 100%);
   background-repeat: no-repeat;
-  background-position: right -80px top -20px;
-  background-size: 340px auto;
+  background-position: right -70px top -24px, 0 0, 0 0, 0 0;
+  background-size: 300px auto, auto, auto, auto;
 }
 .wm-light {
   background-image: url("/watermark-dark.png");
@@ -386,7 +399,7 @@ html {
 /* ---------- Modern site surfaces ---------- */
 .mw-hero-bg {
   background:
-    radial-gradient(60% 55% at 85% 20%, rgba(233, 181, 38, 0.22), transparent 70%),
+    radial-gradient(60% 55% at 85% 20%, rgba(184, 233, 74, 0.2), transparent 70%),
     radial-gradient(55% 60% at 10% 90%, rgba(30, 140, 90, 0.35), transparent 70%),
     radial-gradient(40% 40% at 45% 0%, rgba(13, 92, 58, 0.55), transparent 70%);
 }
@@ -398,7 +411,7 @@ html {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 80%);
 }
 .mw-gold-text {
-  background: linear-gradient(100deg, #e9b526 0%, #f8dc84 45%, #e9b526 90%);
+  background: linear-gradient(100deg, #b8e94a 0%, #e4f9a8 45%, #b8e94a 90%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -480,4 +493,23 @@ html.dark:has(.mw-themed) {
   .mw-menu {
     animation: none;
   }
+}
+
+/* Public site v2: deep green #082A1B + lime pills + glass cards */
+.mw-site {
+  --color-forest: #082a1b;
+  --color-forest-2: #0e3a26;
+}
+.mw-site .wm-dark,
+.mw-site.wm-dark {
+  background-image:
+    url("/watermark-light.png"),
+    radial-gradient(circle at 96% 6%, rgba(184, 233, 74, 0.16) 0 120px, transparent 121px),
+    radial-gradient(circle at 104% 100%, rgba(184, 233, 74, 0.22) 0 170px, transparent 171px),
+    linear-gradient(160deg, #082a1b 0%, #0d3a25 60%, #145a38 100%);
+}
+.mw-site .mw-glass {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
 }

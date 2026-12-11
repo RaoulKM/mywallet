@@ -143,7 +143,7 @@ export function LiveDemo({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
 
   return (
     <div className="relative mx-auto w-[300px] sm:w-[320px]">
-      <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(233,181,38,.28),transparent_65%)] blur-2xl" aria-hidden="true" />
+      <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(184,233,74,.28),transparent_65%)] blur-2xl" aria-hidden="true" />
       <div className="relative rounded-[48px] bg-[#0b1511] p-2.5 shadow-[0_40px_90px_rgba(6,47,30,.45)] ring-1 ring-white/15">
         <div className="relative flex h-[620px] flex-col overflow-hidden rounded-[40px] bg-[#F4F7F5] text-ink">
           <div className="absolute top-2.5 left-1/2 z-20 h-6 w-24 -translate-x-1/2 rounded-full bg-[#0b1511]" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function LiveDemo({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
                       checked ? "border-brand bg-brand-soft" : "border-gold bg-gold-soft",
                     )}
                   >
-                    <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0d5c3a]" />
+                    <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#2f7d55]" />
                     {fill(t.confirmName, { name })}
                   </label>
                   <button
@@ -400,7 +400,7 @@ export function LiveDemo({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
 
           {/* ------------------------------------------------ in-app keypad */}
           {showKeypad && (
-            <div className="mw-sheet-up grid grid-cols-3 gap-1.5 rounded-t-[22px] bg-[#062f1e] px-2.5 pt-2.5 pb-5">
+            <div className="mw-sheet-up grid grid-cols-3 gap-1.5 rounded-t-[22px] bg-[#0b4a2f] px-2.5 pt-2.5 pb-5">
               {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].map((k, i) =>
                 k === "" ? (
                   <span key={i} />

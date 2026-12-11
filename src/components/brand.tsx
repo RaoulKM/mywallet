@@ -31,7 +31,7 @@ export function LogoLoader({ label }: { label?: string }) {
       <div className="relative h-44 w-44">
         <svg className="mw-spin absolute inset-0" width="176" height="176" viewBox="0 0 176 176" aria-hidden="true">
           <circle cx="88" cy="88" r="82" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="4" />
-          <path d="M88 6a82 82 0 0 1 82 82" fill="none" stroke="#E9B526" strokeWidth="4" strokeLinecap="round" />
+          <path d="M88 6a82 82 0 0 1 82 82" fill="none" stroke="#B8E94A" strokeWidth="4" strokeLinecap="round" />
         </svg>
         <span className="mw-breath absolute inset-4 flex items-center justify-center">
           <Image

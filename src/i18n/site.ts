@@ -1,10 +1,10 @@
 /** Texts of the public website (landing). Kept apart from the app dictionary. */
 const fr = {
-  nav: { savings: "Épargne", transfers: "Transferts", demo: "Démo", web: "Espace web", security: "Sécurité", reviews: "Avis", faq: "FAQ", login: "Se connecter", mySpace: "Mon espace" },
+  nav: { savings: "Épargne", transfers: "Transferts", demo: "Démo", web: "Espace web", security: "Sécurité", reviews: "Avis", faq: "FAQ", login: "Se connecter", mySpace: "Mon espace", download: "Télécharger l'app" },
   hero: {
-    kicker: "Épargne et transferts avec votre compte MoMo",
-    title1: "Épargnez à votre rythme.",
-    title2: "Envoyez en un instant.",
+    kicker: "Épargne et transferts avec MoMo",
+    title1: "Épargnez à votre rythme,",
+    title2: "envoyez en un instant.",
     text: "Mettez de l'argent de côté, libre ou bloqué jusqu'à la date que vous choisissez, et envoyez de l'argent à vos proches. Tout se fait depuis votre compte MoMo, sur mobile ou sur le web.",
     open: "Ouvrir mon compte",
     already: "Déjà inscrit ? Accédez à votre espace web",
@@ -12,15 +12,20 @@ const fr = {
   },
   store: { getOn: "Bientôt sur", play: "Google Play", appStore: "l'App Store", soon: "Application mobile bientôt disponible" },
   stats: [
-    ["3 minutes", "pour ouvrir votre compte"],
+    ["3 min", "pour ouvrir un compte"],
     ["24 h/24", "retrait de l'épargne libre"],
-    ["3 tentatives", "d'envoi automatiques, puis remboursement"],
-    ["1 reçu PDF", "pour chaque opération"],
+    ["3 essais", "d'envoi, puis remboursement"],
+    ["1 reçu", "PDF pour chaque opération"],
   ],
   features: {
     kicker: "Fonctionnalités",
     title: "Deux besoins, une seule app",
     text: "Garder de l'argent de côté et en envoyer : MyWallet fait les deux, avec votre numéro MoMo.",
+    more: "En savoir plus",
+    cards: [
+      ["Pour épargner", "Ouvrez des épargnes libres ou bloquées, fixez un objectif et un versement automatique.", "#epargne"],
+      ["Pour envoyer", "Vous payez, MyWallet envoie au destinataire. En cas d'échec, vous êtes remboursé.", "#transferts"],
+    ],
     items: [
       ["Épargne libre", "Votre fonds d'urgence, disponible à tout moment. Retrait vers votre numéro MoMo."],
       ["Épargne bloquée", "Fixez une date de déblocage et un objectif. Votre argent est protégé de vos envies."],
@@ -65,7 +70,8 @@ const fr = {
   },
   security: {
     kicker: "Sécurité",
-    title: "Votre argent est protégé à chaque étape",
+    title: "Simple, sûr, et pensé pour MoMo",
+    text: "Tout ce qu'il faut pour épargner et envoyer sans compte bancaire.",
     items: [
       ["Code secret à 4 chiffres", "Le même code pour vous connecter, afficher votre solde et valider vos envois."],
       ["Identité vérifiée", "Chaque compte est vérifié avant le premier envoi."],
@@ -161,11 +167,11 @@ const fr = {
 export type SiteDict = typeof fr;
 
 const en: SiteDict = {
-  nav: { savings: "Savings", transfers: "Transfers", demo: "Demo", web: "Web space", security: "Security", reviews: "Reviews", faq: "FAQ", login: "Sign in", mySpace: "My space" },
+  nav: { savings: "Savings", transfers: "Transfers", demo: "Demo", web: "Web space", security: "Security", reviews: "Reviews", faq: "FAQ", login: "Sign in", mySpace: "My space", download: "Get the app" },
   hero: {
     kicker: "Savings and transfers with your MoMo account",
-    title1: "Save at your own pace.",
-    title2: "Send in an instant.",
+    title1: "Save at your own pace,",
+    title2: "send in an instant.",
     text: "Put money aside, free or locked until the date you choose, and send money to your loved ones. Everything runs on your MoMo account, on mobile or on the web.",
     open: "Open my account",
     already: "Already registered? Go to your web space",
@@ -173,15 +179,20 @@ const en: SiteDict = {
   },
   store: { getOn: "Soon on", play: "Google Play", appStore: "the App Store", soon: "Mobile app coming soon" },
   stats: [
-    ["3 minutes", "to open your account"],
+    ["3 min", "to open an account"],
     ["24/7", "withdrawals from free savings"],
-    ["3 attempts", "automatic sends, then refund"],
-    ["1 PDF receipt", "for every operation"],
+    ["3 tries", "to send, then refund"],
+    ["1 receipt", "PDF for every operation"],
   ],
   features: {
     kicker: "Features",
     title: "Two needs, one app",
     text: "Putting money aside and sending it: MyWallet does both, with your MoMo number.",
+    more: "Learn more",
+    cards: [
+      ["To save", "Open free or locked savings, set a goal and an automatic deposit.", "#epargne"],
+      ["To send", "You pay, MyWallet pays the recipient. If it fails, you get a refund.", "#transferts"],
+    ],
     items: [
       ["Free savings", "Your emergency fund, available anytime. Withdraw to your MoMo number."],
       ["Locked savings", "Set an unlock date and a goal. Your money is protected from impulse spending."],
@@ -226,7 +237,8 @@ const en: SiteDict = {
   },
   security: {
     kicker: "Security",
-    title: "Your money is protected at every step",
+    title: "Simple, safe, and built for MoMo",
+    text: "Everything you need to save and send without a bank account.",
     items: [
       ["4-digit secret code", "The same code to sign in, show your balance and approve transfers."],
       ["Verified identity", "Every account is verified before the first transfer."],

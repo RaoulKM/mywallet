@@ -141,7 +141,7 @@ export function Keypad() {
 
   return (
     <div
-      className="mw-sheet-up fixed inset-x-0 bottom-0 z-[70] select-none rounded-t-[26px] border-t border-white/10 bg-[#062f1e] px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5 text-white shadow-[0_-18px_40px_rgba(0,0,0,.28)]"
+      className="mw-sheet-up fixed inset-x-0 bottom-0 z-[70] select-none rounded-t-[26px] border-t border-white/10 bg-[#0b4a2f] px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5 text-white shadow-[0_-18px_40px_rgba(0,0,0,.28)]"
       style={{ height: KEYPAD_HEIGHT }}
       onPointerDown={keep}
       onMouseDown={keep}
@@ -150,7 +150,7 @@ export function Keypad() {
     >
       <div className="mb-2 flex items-center justify-between px-2">
         <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#b9d3c4]">
-          <IconShield size={14} className="shrink-0 text-[#e9b526]" />
+          <IconShield size={14} className="shrink-0 text-[#b8e94a]" />
           <span className="truncate">{active.label ?? t("keypad.secure")}</span>
         </span>
         <button
@@ -159,7 +159,7 @@ export function Keypad() {
             active.input?.blur();
             ctx.close();
           }}
-          className="h-8 rounded-full bg-[#e9b526] px-4 text-[13px] font-bold text-[#062f1e]"
+          className="h-8 rounded-full bg-[#b8e94a] px-4 text-[13px] font-bold text-[#0b4a2f]"
         >
           {t("keypad.done")}
         </button>

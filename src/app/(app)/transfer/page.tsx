@@ -10,7 +10,7 @@ import { Alert, AmountInput, Button, Card, cx, PageHeader, PhoneInput, Row, Spin
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { date, money, phone as fmtPhone, toMsisdn } from "@/lib/format";
+import { date, money, phone as fmtPhone, isMtnLocal, toMsisdn } from "@/lib/format";
 import type { RecentRecipient, RecipientLookup, Transfer, TransferPreview } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
@@ -60,9 +60,19 @@ export default function TransferPage() {
   const recents = useApi<{ data: RecentRecipient[] }>("/transfers/recipients/recent");
   const locked = user?.sensitive_ops_locked_until;
 
+  // Prefill from the home "quick transfer" (/transfer?to=677123456&amount=25000)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const to = (q.get("to") ?? "").replace(/\D/g, "").slice(-9);
+    const amt = (q.get("amount") ?? "").replace(/\D/g, "");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (to.length === 9) setPhone(to);
+    if (amt) setAmount(amt);
+  }, []);
+
   // Live MoMo name lookup as soon as the 9 digits are typed.
   useEffect(() => {
-    if (phone.length !== 9) return;
+    if (phone.length !== 9 || isMtnLocal(phone) === false) return;
     let cancelled = false;
     const msisdn = toMsisdn(phone);
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -103,6 +113,7 @@ export default function TransferPage() {
     e.preventDefault();
     setError("");
     if (phone.length !== 9) return setError(t("errors.INVALID_PHONE"));
+    if (isMtnLocal(phone) === false) return setError(t("errors.OPERATOR_NOT_SUPPORTED"));
     if (!amount || blocked) return;
     setBusy(true);
     try {
@@ -193,7 +204,7 @@ export default function TransferPage() {
                   maxLength={140}
                 />
                 {error && <Alert>{error}</Alert>}
-                <Button type="submit" loading={busy} disabled={!amount || phone.length !== 9 || blocked || !!locked}>
+                <Button type="submit" loading={busy} disabled={!amount || phone.length !== 9 || isMtnLocal(phone) === false || blocked || !!locked}>
                   {t("common.continue")}
                 </Button>
               </form>

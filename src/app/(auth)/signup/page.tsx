@@ -12,7 +12,7 @@ import { IconCheck } from "@/components/icons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { api, ApiError } from "@/lib/api";
 import { useAuth, useRedirectIfSignedIn } from "@/lib/auth";
-import { toMsisdn } from "@/lib/format";
+import { deviceLabel, isMtnLocal, toMsisdn } from "@/lib/format";
 import type { User } from "@/lib/types";
 
 type Step = "phone" | "otp" | "identity" | "pin" | "done";
@@ -41,6 +41,7 @@ export default function SignupPage() {
     e.preventDefault();
     setError("");
     if (phone.length !== 9) return setError(t("errors.INVALID_PHONE"));
+    if (isMtnLocal(phone) === false) return setError(t("errors.OPERATOR_NOT_SUPPORTED"));
     setLoading(true);
     try {
       setSent(await api.post<OtpSent>("/auth/otp/request", { phone: msisdn, purpose: "signup" }));
@@ -64,7 +65,7 @@ export default function SignupPage() {
         id_document_number: identity.id_document_number || null,
         pin,
         pin_confirmation: pin,
-        device_name: "web",
+        device_name: deviceLabel(),
         locale,
       };
       const res = await api.post<{ token: string; user: User }>("/auth/register", body);

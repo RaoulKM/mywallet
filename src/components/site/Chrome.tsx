@@ -153,10 +153,16 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               </span>
               <Link
                 href={spaceHref}
-                className="mw-press inline-flex h-11 items-center gap-2 rounded-full bg-gold px-4 text-[14px] font-bold text-forest shadow-[0_8px_20px_rgba(233,181,38,.25)] hover:bg-[#f0c13d]"
+                className="mw-press inline-flex h-11 items-center gap-2 rounded-full border border-[#C3F04E]/70 px-4 text-[14px] font-semibold text-[#C3F04E] transition-colors hover:bg-[#C3F04E]/10"
               >
                 <IconUser size={18} />
                 <span className="hidden min-[400px]:inline">{spaceLabel}</span>
+              </Link>
+              <Link
+                href="/#telecharger"
+                className="mw-press hidden h-11 items-center rounded-full bg-[#C3F04E] px-4 text-[14px] font-semibold text-[#082A1B] shadow-[0_8px_20px_rgba(195,240,78,.25)] hover:bg-[#d2f57a] md:inline-flex"
+              >
+                {d.nav.download}
               </Link>
               <button
                 type="button"
@@ -238,7 +244,7 @@ export function SiteFooter() {
     ],
   ];
   return (
-    <footer className="wm-dark text-white">
+    <footer className="mw-site wm-dark text-white">
       <div className={cx(container, "grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]")}>
         <div className="flex flex-col gap-4">
           <Wordmark className="text-[24px]" />

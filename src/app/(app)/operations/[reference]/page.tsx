@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { LoadError, Loading } from "@/components/blocks";
 import { IconFile } from "@/components/icons";
+import { ApproveOnPhone } from "@/components/ApproveOnPhone";
 import { StatusScreen, type Tone } from "@/components/StatusScreen";
 import { Alert, Button, ButtonLink, Card, Row, StatusBadge } from "@/components/ui";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -66,6 +67,7 @@ export default function OperationPage() {
         </>
       }
     >
+      {tx.status === "pending" && isDeposit && <ApproveOnPhone amount={amount} />}
       <Card className="px-5 py-2">
         <Row label={t("common.status")}>
           <StatusBadge status={tx.status} />
@@ -79,7 +81,7 @@ export default function OperationPage() {
         <Row label={t("common.date")}>{dateTime(tx.created_at, locale)}</Row>
         {tx.failure_reason && tx.status !== "successful" && <Row label="MoMo">{tx.failure_message ?? tx.failure_reason}</Row>}
       </Card>
-      {tx.status === "pending" && <p className="text-center text-[13px] text-muted">{t("transfer.autoRefresh")}</p>}
+      {tx.status === "pending" && !isDeposit && <p className="text-center text-[13px] text-muted">{t("transfer.autoRefresh")}</p>}
     </StatusScreen>
   );
 }

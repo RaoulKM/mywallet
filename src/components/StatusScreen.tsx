@@ -42,7 +42,7 @@ export function StatusScreen({
           {ring && (
             <svg className="mw-spin absolute inset-0" viewBox="0 0 112 112" aria-hidden="true">
               <circle cx="56" cy="56" r="52" fill="none" stroke="currentColor" strokeOpacity=".08" strokeWidth="4" />
-              <path d="M56 4a52 52 0 0 1 52 52" fill="none" stroke="#E9B526" strokeWidth="4" strokeLinecap="round" />
+              <path d="M56 4a52 52 0 0 1 52 52" fill="none" stroke="#B8E94A" strokeWidth="4" strokeLinecap="round" />
             </svg>
           )}
           <span className={cx("flex h-20 w-20 items-center justify-center rounded-[28px]", cls)}>{warn ? <IconAlert size={36} /> : <Icon size={36} />}</span>

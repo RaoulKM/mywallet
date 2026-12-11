@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   IconCheck,
   IconDevice,
@@ -57,7 +57,7 @@ function PrimaryCta({ href, children, light }: { href: string; children: ReactNo
       href={href}
       className={cx(
         "mw-press group inline-flex h-[54px] items-center gap-2.5 rounded-full pr-2 pl-6 text-[15.5px] font-bold",
-        light ? "bg-forest text-white hover:bg-brand" : "bg-gold text-forest shadow-[0_12px_32px_rgba(233,181,38,.35)] hover:bg-[#f0c13d]",
+        light ? "bg-forest text-white hover:bg-brand" : "bg-gold text-forest shadow-[0_12px_32px_rgba(184,233,74,.35)] hover:bg-[#c8f06a]",
       )}
     >
       {children}
@@ -81,20 +81,6 @@ function PrimaryCta({ href, children, light }: { href: string; children: ReactNo
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </span>
-    </Link>
-  );
-}
-
-function GhostCta({ href, children, dark }: { href: string; children: ReactNode; dark?: boolean }) {
-  return (
-    <Link
-      href={href}
-      className={cx(
-        "mw-press inline-flex h-[54px] items-center rounded-full px-6 text-[15.5px] font-bold",
-        dark ? "text-white ring-1 ring-white/25 hover:bg-white/8" : "text-forest ring-1 ring-forest/25 hover:bg-forest/5",
-      )}
-    >
-      {children}
     </Link>
   );
 }
@@ -139,106 +125,198 @@ function StoreBadges({ d }: { d: Dict }) {
 
 /* ---------------------------------------------------------------- hero phone */
 
-function PhoneMock({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
-  const p = d.ui.phone;
+const METAL = "linear-gradient(135deg,#A9B4AE,#56625C 12%,#2A322E 30%,#1A201D 55%,#3D4842 78%,#9AA6A0)";
+
+/** Realistic phone: metallic bezel, side buttons, dynamic island, glare. */
+function RealPhone({ children, width, className, style }: { children: ReactNode; width: number; className?: string; style?: CSSProperties }) {
+  const h = Math.round(width * 2.06);
   return (
-    <div className="relative mx-auto w-[270px] sm:w-[300px]" aria-hidden="true">
-      {/* glow */}
-      <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(233,181,38,.35),transparent_65%)] blur-2xl" />
-      <div className="mw-float-slow relative rounded-[46px] bg-[#0b1511] p-2.5 shadow-[0_40px_90px_rgba(0,0,0,.55)] ring-1 ring-white/15">
-        <div className="relative overflow-hidden rounded-[38px] bg-[#F4F7F5]">
-          <div className="absolute top-2.5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-[#0b1511]" />
-          {/* top band */}
-          <div className="wm-dark px-4 pt-12 pb-5 text-white">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-mist">{p.hello}</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-forest">AN</span>
+    <div className={cx("absolute", className)} style={{ width, height: h, ...style }}>
+      {[
+        ["left", 0.2, 0.06],
+        ["left", 0.29, 0.1],
+        ["left", 0.41, 0.1],
+        ["right", 0.31, 0.15],
+      ].map(([side, top, len], i) => (
+        <span
+          key={i}
+          className={cx("absolute w-[4px]", side === "left" ? "-left-[3px] rounded-l-sm" : "-right-[3px] rounded-r-sm")}
+          style={{ top: h * (top as number), height: h * (len as number), background: "linear-gradient(90deg,#3D4842,#9AA6A0,#3D4842)" }}
+        />
+      ))}
+      <div className="h-full rounded-[50px] p-[3px] shadow-[0_50px_90px_rgba(0,0,0,.55),0_10px_25px_rgba(0,0,0,.35)]" style={{ background: METAL }}>
+        <div className="h-full rounded-[47px] bg-[#0A0D0C] p-[9px]">
+          <div className="relative h-full overflow-hidden rounded-[39px] bg-[#EEF2EF]">
+            <div className="absolute inset-x-0 top-0 z-20 flex h-9 items-center justify-between px-6 text-[10px] font-semibold text-white">
+              <span>9:41</span>
+              <span className="flex items-center gap-1">
+                <span className="flex items-end gap-[1.5px]">
+                  {[3, 5, 7, 9].map((b) => (
+                    <span key={b} className="w-[2px] rounded-sm bg-white" style={{ height: b }} />
+                  ))}
+                </span>
+                <span className="ml-1 h-[9px] w-[18px] rounded-[3px] border border-white/80 p-[1px]">
+                  <span className="block h-full w-3/4 rounded-[1px] bg-white" />
+                </span>
+              </span>
             </div>
-            <span className="mt-3 block text-[10.5px] text-mist">{p.total}</span>
-            <span className="num block text-[28px] leading-tight font-extrabold">
-              {nf.format(385000)} <span className="text-[12px] text-gold">XAF</span>
+            <span className="absolute top-2.5 left-1/2 z-30 flex h-[22px] w-[84px] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#1b2a40] ring-1 ring-[#2b3b55]" />
             </span>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {[IconUp, IconDown, IconSend].map((I, i) => (
-                <span key={i} className={cx("flex h-9 items-center justify-center rounded-xl", i === 2 ? "bg-gold text-forest" : "bg-white/12 text-white")}>
-                  <I size={16} />
-                </span>
-              ))}
-            </div>
-          </div>
-          {/* pots */}
-          <div className="flex flex-col gap-2 p-3">
-            {[
-              [p.pot1, p.locked, 68, 102000, true],
-              [p.pot2, p.free, 40, 48500, false],
-            ].map(([name, kind, pct, amt, locked]) => (
-              <div key={name as string} className="rounded-2xl bg-white p-3 shadow-[0_2px_8px_rgba(6,47,30,.06)]">
-                <div className="flex items-center justify-between">
-                  <span className={cx("flex items-center gap-1 text-[9.5px] font-bold", locked ? "text-gold-ink" : "text-brand")}>
-                    {locked ? <IconLock size={10} /> : <IconUnlock size={10} />}
-                    {kind as string}
-                  </span>
-                  <span className="num text-[12px] font-bold text-ink">{nf.format(amt as number)}</span>
-                </div>
-                <span className="mt-0.5 block text-[12px] font-semibold text-ink">{name as string}</span>
-                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-field">
-                  <span className={cx("block h-full rounded-full", locked ? "bg-gold" : "bg-brand")} style={{ width: `${pct}%` }} />
-                </span>
-              </div>
-            ))}
-            <span className="mt-1 px-1 text-[10px] font-bold tracking-wide text-muted uppercase">{p.recent}</span>
-            {[
-              [p.tr, "-25 000", "bg-gold-soft text-gold-ink", IconSend],
-              [p.dep, "+10 000", "bg-brand-soft text-brand", IconDown],
-            ].map(([label, amt, cls, I]) => {
-              const Icon = I as typeof IconSend;
-              return (
-                <div key={label as string} className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2">
-                  <span className={cx("flex h-7 w-7 items-center justify-center rounded-lg", cls as string)}>
-                    <Icon size={13} />
-                  </span>
-                  <span className="flex-1 text-[11px] font-semibold text-ink">{label as string}</span>
-                  <span className="num text-[11px] font-bold text-ink">{amt as string}</span>
-                </div>
-              );
-            })}
+            {children}
+            <span className="absolute bottom-1.5 left-1/2 z-30 h-1 w-[34%] -translate-x-1/2 rounded-full bg-black/35" />
+            <span className="pointer-events-none absolute inset-0 z-40 bg-[linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,.04)_32%,transparent_45%)]" />
           </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* floating cards */}
-      <div className="mw-float absolute top-[38%] -left-16 hidden items-center gap-2.5 rounded-2xl bg-white/95 p-3 pr-4 shadow-[0_18px_40px_rgba(0,0,0,.25)] backdrop-blur sm:flex">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-white">
+function ScreenHome({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
+  const p = d.ui.phone;
+  return (
+    <div className="flex h-full flex-col">
+      <div className="relative overflow-hidden rounded-b-[26px] bg-[linear-gradient(160deg,#0B4A2F,#2F7D55)] px-4 pt-11 pb-4 text-white">
+        <span className="absolute -right-10 -bottom-12 h-36 w-36 rounded-full bg-white/8" />
+        <div className="relative flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white">
+            <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 20, height: "auto" }} />
+          </span>
+          <span className="flex-1 text-[10px] leading-tight text-white/75">
+            Bonjour,
+            <span className="block text-[12px] font-semibold text-white">{p.hello.replace(/^[^,]*,\s*/, "")}</span>
+          </span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#B8E94A] text-[9px] font-bold text-[#0B4A2F]">AN</span>
+        </div>
+        <span className="relative mt-3 block text-[9.5px] text-white/70">{p.total}</span>
+        <span className="num relative block text-[24px] leading-tight font-semibold">
+          {nf.format(385000)} <span className="text-[10px] text-[#B8E94A]">XAF</span>
+        </span>
+        <div className="relative mt-3 grid grid-cols-4 gap-1.5 rounded-2xl bg-white/10 p-2 ring-1 ring-white/15">
+          {[IconUp, IconSend, IconDown, IconFile].map((I, i) => (
+            <span key={i} className={cx("flex h-8 items-center justify-center rounded-xl", i === 0 ? "bg-[#B8E94A] text-[#0B4A2F]" : "bg-white/14 text-white")}>
+              <I size={13} />
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 p-3">
+        <span className="px-1 text-[10px] font-semibold text-[#0B4A2F]">Mes épargnes</span>
+        <div className="rounded-2xl bg-[#0B4A2F] p-3 text-white">
+          <span className="flex items-center gap-1 text-[9px] text-white/70">
+            <IconLock size={9} /> {p.locked}
+          </span>
+          <span className="mt-0.5 block text-[11px] font-semibold">{p.pot1}</span>
+          <span className="num mt-1 block text-[14px] font-semibold">{nf.format(120000)} <span className="text-[8px] text-white/60">FCFA</span></span>
+          <span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/15">
+            <span className="block h-full w-[60%] rounded-full bg-[#B8E94A]" />
+          </span>
+        </div>
+        {[
+          [p.tr, "-25 000", "bg-[#EEF8D6] text-[#4A6B12]", IconSend],
+          [p.dep, "+10 000", "bg-[#E3F0E8] text-[#2F7D55]", IconDown],
+        ].map(([label, amt, cls, I]) => {
+          const Icon = I as typeof IconSend;
+          return (
+            <div key={label as string} className="flex items-center gap-2 rounded-xl bg-white px-2.5 py-2">
+              <span className={cx("flex h-6 w-6 items-center justify-center rounded-lg", cls as string)}>
+                <Icon size={11} />
+              </span>
+              <span className="flex-1 text-[10px] font-semibold text-[#14231B]">{label as string}</span>
+              <span className="num text-[10px] font-semibold text-[#14231B]">{amt as string}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ScreenSavings({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
+  const p = d.ui.phone;
+  return (
+    <div className="flex h-full flex-col">
+      <div className="bg-[linear-gradient(160deg,#0B4A2F,#2F7D55)] px-4 pt-11 pb-4 text-white">
+        <span className="block text-[14px] font-semibold">Mes épargnes</span>
+        <span className="mt-2 block text-[9px] text-white/70">{p.total}</span>
+        <span className="num block text-[20px] font-semibold">{nf.format(168500)} <span className="text-[9px] text-[#B8E94A]">XAF</span></span>
+      </div>
+      <div className="flex flex-col gap-2 p-3">
+        {[
+          [p.pot1, p.locked, 60, 120000, true],
+          [p.pot2, p.free, 40, 48500, false],
+        ].map(([name, kind, pct, amt, locked]) => (
+          <div key={name as string} className="rounded-2xl bg-white p-2.5">
+            <div className="flex items-center gap-2">
+              <span className={cx("flex h-7 w-7 items-center justify-center rounded-lg", locked ? "bg-[#EEF8D6] text-[#4A6B12]" : "bg-[#E3F0E8] text-[#2F7D55]")}>
+                <IconSafe size={13} />
+              </span>
+              <span className="flex-1 text-[10px] font-semibold text-[#14231B]">{name as string}</span>
+              <span className="num text-[10px] font-semibold text-[#14231B]">{nf.format(amt as number)}</span>
+            </div>
+            <span className="mt-1.5 flex items-center justify-between text-[8.5px] text-[#5E6B64]">
+              {kind as string}
+              <span>{pct as number} %</span>
+            </span>
+            <span className="mt-1 block h-1 overflow-hidden rounded-full bg-[#EEF2EF]">
+              <span className={cx("block h-full rounded-full", locked ? "bg-[#B8E94A]" : "bg-[#2F7D55]")} style={{ width: `${pct}%` }} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={cx("pointer-events-none absolute h-5 w-5 text-[#C3F04E]", className)} aria-hidden="true">
+      <path fill="currentColor" d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0Z" />
+    </svg>
+  );
+}
+
+/** Hero artwork: lime sphere, two tilted realistic phones and glass cards. */
+function HeroPhones({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
+  const p = d.ui.phone;
+  return (
+    <div className="relative mx-auto h-[520px] w-full max-w-[520px] sm:h-[580px]" aria-hidden="true" style={{ perspective: "1400px" }}>
+      <div
+        className="absolute top-[14%] right-[2%] h-[300px] w-[300px] rounded-full opacity-75 sm:h-[360px] sm:w-[360px]"
+        style={{ background: "radial-gradient(circle at 35% 35%, #D6F77A, #7FC23A 60%, #2F7D55)", filter: "blur(.5px)" }}
+      />
+            <RealPhone width={236} className="top-[11%] right-0 hidden sm:block" style={{ transform: "rotate(9deg)" }}>
+        <ScreenSavings d={d} nf={nf} />
+      </RealPhone>
+      <RealPhone width={258} className="mw-float-slow top-0 left-1/2 -translate-x-1/2 sm:left-[24%] sm:translate-x-0" style={{ transform: "rotateY(-12deg)" }}>
+        <ScreenHome d={d} nf={nf} />
+      </RealPhone>
+
+      <div className="mw-float absolute bottom-[13%] -left-2 z-10 w-[230px] -rotate-6 rounded-2xl bg-white/10 p-4 text-white shadow-[0_20px_50px_rgba(0,0,0,.35)] ring-1 ring-white/20 backdrop-blur-xl sm:-left-10">
+        <span className="flex items-center gap-1.5 text-[11.5px] text-white/75">
+          <IconLock size={12} className="text-[#C3F04E]" /> Épargne {p.locked.toLowerCase()}
+        </span>
+        <span className="mt-1.5 block text-[14px] font-semibold">{p.pot1}</span>
+        <span className="num mt-1 block text-[22px] font-semibold">
+          {nf.format(120000)} <span className="text-[10px] text-white/70">FCFA</span>
+        </span>
+        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15">
+          <span className="block h-full w-[60%] rounded-full bg-[#C3F04E]" />
+        </span>
+        <span className="mt-2 block text-[10.5px] text-white/65">60 % de l&apos;objectif · 31 août 2027</span>
+      </div>
+      <div className="mw-float-slow absolute right-0 bottom-[6%] z-10 flex items-center gap-3 rounded-2xl bg-white/10 p-3.5 pr-5 text-white shadow-[0_20px_50px_rgba(0,0,0,.35)] ring-1 ring-white/20 backdrop-blur-xl sm:-right-6">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C3F04E] text-[#082A1B]">
           <IconCheck size={18} />
         </span>
         <span className="flex flex-col leading-tight">
-          <span className="text-[12.5px] font-bold text-ink">{p.sent}</span>
-          <span className="num text-[11px] text-muted">25 000 XAF · {p.to}</span>
+          <span className="text-[13px] font-semibold">{p.sent}</span>
+          <span className="num text-[11px] text-white/70">25 000 FCFA · {p.to}</span>
         </span>
       </div>
-      <div className="mw-float-slow absolute -right-12 bottom-16 hidden items-center gap-3 rounded-2xl bg-forest/95 p-3 pr-4 text-white shadow-[0_18px_40px_rgba(0,0,0,.35)] ring-1 ring-white/10 backdrop-blur sm:flex">
-        <span className="relative flex h-11 w-11 items-center justify-center">
-          <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
-            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="4" />
-            <circle
-              cx="18"
-              cy="18"
-              r="15"
-              fill="none"
-              stroke="#E9B526"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray="94.2"
-              strokeDashoffset={94.2 * 0.32}
-            />
-          </svg>
-          <span className="num text-[10px] font-bold">68%</span>
-        </span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-[11px] text-mist">{p.goal}</span>
-          <span className="text-[12.5px] font-bold">{p.pot1}</span>
-        </span>
-      </div>
+      <Sparkle className="top-[4%] left-[6%]" />
+      <Sparkle className="right-[-4%] bottom-[30%] h-4 w-4" />
     </div>
   );
 }
@@ -307,7 +385,7 @@ function Simulator({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
               cy="18"
               r="15.5"
               fill="none"
-              stroke="#E9B526"
+              stroke="#B8E94A"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeDasharray="97.4"
@@ -335,184 +413,132 @@ function Simulator({ d, nf }: { d: Dict; nf: Intl.NumberFormat }) {
 /* ---------------------------------------------------------------- page */
 
 export function Landing() {
-  const { d, locale, signedIn, spaceHref, spaceLabel } = useSite();
+  const { d, locale, signedIn, spaceHref } = useSite();
   const nf = new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-GB");
   const securityIcons = [IconShield, IconUser, IconPhone, IconRefund];
   const statusCls = ["bg-brand-soft text-brand", "bg-gold-soft text-gold-ink", "bg-danger-soft text-danger", "bg-white/10 text-mist", "bg-info-soft text-info"];
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
+    <div className="mw-site flex min-h-dvh flex-col overflow-x-clip bg-white">
       <SiteHeader overlay />
 
       <main>
         {/* =========================== HERO =========================== */}
-        <section className="relative overflow-hidden bg-forest text-white">
-          <div className="mw-hero-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="mw-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-          <div className={cx(container, "relative grid items-center gap-14 pt-[120px] pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-[150px] lg:pb-28")}>
-            <div className="mw-stagger flex flex-col gap-7">
-              <Link
-                href={spaceHref}
-                className="inline-flex w-fit items-center gap-2 rounded-full bg-white/8 py-1.5 pr-3 pl-1.5 text-[13px] font-medium text-mist ring-1 ring-white/12 transition-colors hover:bg-white/12"
-              >
-                <span className="rounded-full bg-gold px-2.5 py-0.5 text-[11.5px] font-bold text-forest">MyWallet</span>
-                {d.ui.badge}
-                <span aria-hidden="true">→</span>
-              </Link>
-              <h1 className="text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] sm:text-[60px] lg:text-[72px]">
-                {d.hero.title1}
+        <section className="relative overflow-hidden bg-[#082A1B] text-white">
+          <div
+            className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-90"
+            style={{ backgroundImage: "url(/site/hero-rays.jpg)" }}
+            aria-hidden="true"
+          />
+          <div className="mw-hero-bg pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
+          <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 750 C 300 640, 520 700, 660 710 S 900 520, 1000 420 S 1250 260, 1440 300" fill="none" stroke="#7FC23A" strokeOpacity=".45" strokeWidth="1.5" />
+          </svg>
+          <div className={cx(container, "relative grid items-center gap-12 pt-[120px] pb-10 lg:grid-cols-[1.25fr_1fr] lg:pt-[140px]")}>
+            <div className="mw-stagger relative flex flex-col gap-6">
+              <Sparkle className="-bottom-6 -left-8 h-4 w-4" />
+              <span className="w-fit rounded-full bg-[#C3F04E]/15 px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#C3F04E] uppercase ring-1 ring-[#C3F04E]/30">
+                {d.hero.kicker}
+              </span>
+              <h1 className="text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[50px] lg:text-[54px] xl:text-[58px]">
+                <span className="lg:whitespace-nowrap">{d.hero.title1}</span>
                 <br />
-                <span className="mw-gold-text">{d.hero.title2}</span>
+                {(() => {
+                  const [first, ...rest] = d.hero.title2.split(" ");
+                  return (
+                    <>
+                      <span className="relative mr-[0.12em] inline-block text-[#C3F04E]">
+                        {first}
+                        <svg className="pointer-events-none absolute -inset-x-[8%] -inset-y-[18%] h-[136%] w-[116%]" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
+                          <ellipse cx="100" cy="42" rx="96" ry="34" fill="none" stroke="#C3F04E" strokeWidth="2.5" transform="rotate(-3 100 42)" />
+                        </svg>
+                      </span>{" "}
+                      {rest.join(" ")}
+                    </>
+                  );
+                })()}
               </h1>
-              <p className="max-w-[540px] text-[17px] leading-relaxed text-mist sm:text-[18px]">{d.hero.text}</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <PrimaryCta href="/signup">{d.hero.open}</PrimaryCta>
-                <GhostCta href={spaceHref} dark>
-                  {spaceLabel}
-                </GhostCta>
-              </div>
-              <ul className="flex flex-wrap gap-2">
+              <p className="max-w-[520px] text-[17px] leading-relaxed text-white/75">{d.hero.text}</p>
+              <StoreBadges d={d} />
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {d.hero.perks.map((p) => (
-                  <li key={p} className="flex items-center gap-1.5 rounded-full bg-white/6 px-3 py-1.5 text-[13px] text-mist ring-1 ring-white/10">
-                    <IconCheck size={14} className="text-gold" />
+                  <li key={p} className="flex items-center gap-1.5 text-[13.5px] text-white/80">
+                    <IconCheck size={15} className="text-[#C3F04E]" />
                     {p}
                   </li>
                 ))}
               </ul>
-              <a href="#demo" className="mw-link inline-flex w-fit items-center gap-2 text-[14.5px] font-semibold text-gold">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold text-forest" aria-hidden="true">
-                  ▶
-                </span>
-                {d.demo.tryIt}
-              </a>
-              <StoreBadges d={d} />
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[14px] font-semibold">
+                <Link href="/signup" className="mw-link inline-flex items-center gap-1.5 text-[#C3F04E]">
+                  {d.hero.open} <span aria-hidden="true">→</span>
+                </Link>
+                <a href="#demo" className="mw-link inline-flex items-center gap-2 text-white/80">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] ring-1 ring-white/20" aria-hidden="true">
+                    ▶
+                  </span>
+                  {d.demo.tryIt}
+                </a>
+              </div>
             </div>
-            <div className="mw-enter-art relative py-6">
-              <PhoneMock d={d} nf={nf} />
+            <div className="mw-enter-art relative">
+              <HeroPhones d={d} nf={nf} />
             </div>
           </div>
 
-          {/* marquee */}
-          <div className="relative border-t border-white/10 bg-black/15 py-4">
-            <div className="mw-marquee flex w-max gap-3" aria-hidden="true">
-              {[...d.ui.marquee, ...d.ui.marquee].map((m, i) => (
-                <span key={i} className="flex items-center gap-3 px-2 text-[14px] font-semibold whitespace-nowrap text-white/75">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  {m}
-                </span>
+          {/* stats strip (glass) */}
+          <div className={cx(container, "relative pb-16")}>
+            <dl className="grid grid-cols-2 rounded-[24px] bg-white/6 ring-1 ring-white/15 backdrop-blur-md lg:grid-cols-4">
+              {d.stats.map(([v, l], i) => (
+                <div
+                  key={v}
+                  className={cx(
+                    "flex flex-col items-center gap-1 px-4 py-6 text-center",
+                    i % 2 === 1 && "border-l border-white/10",
+                    i >= 2 && "border-t border-white/10 lg:border-t-0",
+                    i === 2 && "lg:border-l",
+                  )}
+                >
+                  <dt className="num order-1 text-[26px] font-semibold tracking-tight sm:text-[28px]">{v}</dt>
+                  <dd className="order-2 text-[13px] text-white/70">{l}</dd>
+                </div>
               ))}
-            </div>
-            <p className="sr-only">{d.ui.marquee.join(", ")}</p>
+            </dl>
           </div>
         </section>
 
-        {/* =========================== STATS =========================== */}
-        <section className="border-b border-line bg-white">
-          <dl className={cx(container, "grid grid-cols-2 lg:grid-cols-4")}>
-            {d.stats.map(([v, l], i) => (
-              <Reveal
-                key={v}
-                delay={i * 80}
-                className={cx(
-                  "flex flex-col gap-1.5 py-9 sm:py-11",
-                  i % 2 === 1 && "border-l border-line pl-5 sm:pl-8",
-                  i >= 2 && "border-t border-line lg:border-t-0",
-                  i === 2 && "lg:border-l lg:pl-8",
-                  i > 0 && "lg:pl-8",
-                )}
-              >
-                <dt className="num order-1 text-[24px] font-extrabold tracking-tight text-forest sm:text-[34px]">{v}</dt>
-                <dd className="order-2 text-[14px] leading-snug text-muted">{l}</dd>
-              </Reveal>
-            ))}
-          </dl>
-        </section>
-
-        {/* =========================== BENTO =========================== */}
-        <section className="bg-[#F6F8F6] py-20 sm:py-28">
+        {/* =========================== TWO NEEDS (v2 mockup) =========================== */}
+        <section className="bg-white py-20 sm:py-28">
           <div className={cx(container, "flex flex-col gap-12")}>
             <Heading eyebrow={d.features.kicker} title={d.features.title} text={d.features.text} center />
-            <div className="grid gap-4 md:grid-cols-6">
-              {/* Locked savings: big */}
-              <Reveal className="mw-lift wm-dark relative flex flex-col justify-between gap-8 overflow-hidden rounded-[28px] p-7 text-white md:col-span-4 sm:p-9">
-                <div className="flex max-w-[380px] flex-col gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-forest">
-                    <IconLock size={22} />
-                  </span>
-                  <h3 className="text-[24px] font-extrabold">{d.features.items[1][0]}</h3>
-                  <p className="text-[15.5px] leading-relaxed text-mist">{d.features.items[1][1]}</p>
-                </div>
-                <div className="rounded-[20px] bg-white/8 p-4 ring-1 ring-white/12 backdrop-blur sm:max-w-[420px]">
-                  <div className="flex items-center justify-between text-[13px]">
-                    <span className="font-semibold">{d.ui.phone.pot1}</span>
-                    <span className="num font-bold text-gold">102 000 / 150 000 XAF</span>
-                  </div>
-                  <span className="mt-3 block h-2 overflow-hidden rounded-full bg-white/12">
-                    <span className="mw-bar-grow block h-full w-[68%] rounded-full bg-gradient-to-r from-gold to-[#f6d77a]" />
-                  </span>
-                  <span className="mt-2 flex items-center gap-1.5 text-[12px] text-mist">
-                    <IconLock size={12} /> 15/06/2027
-                  </span>
-                </div>
-              </Reveal>
-              {/* Free savings */}
-              <Reveal delay={80} className="mw-lift flex flex-col gap-3 rounded-[28px] bg-white p-7 ring-1 ring-line md:col-span-2">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                  <IconUnlock size={22} />
-                </span>
-                <h3 className="text-[20px] font-extrabold text-forest">{d.features.items[0][0]}</h3>
-                <p className="text-[15px] leading-relaxed text-muted">{d.features.items[0][1]}</p>
-                <div className="mt-auto flex items-center gap-2 pt-4">
-                  <span className="rounded-full bg-brand-soft px-3 py-1 text-[12px] font-bold text-brand">24/7</span>
-                  <span className="rounded-full bg-field px-3 py-1 text-[12px] font-bold text-muted">MoMo</span>
-                </div>
-              </Reveal>
-              {/* Transfers */}
-              <Reveal delay={60} className="mw-lift flex flex-col gap-3 rounded-[28px] bg-white p-7 ring-1 ring-line md:col-span-2">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-soft text-gold-ink">
-                  <IconSend size={22} />
-                </span>
-                <h3 className="text-[20px] font-extrabold text-forest">{d.features.items[2][0]}</h3>
-                <p className="text-[15px] leading-relaxed text-muted">{d.features.items[2][1]}</p>
-                <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
-                  {d.transfers.statuses.slice(0, 3).map((s, i) => (
-                    <span key={s} className={cx("rounded-full px-2.5 py-1 text-[11.5px] font-bold", statusCls[i])}>
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </Reveal>
-              {/* Receipts */}
-              <Reveal
-                delay={120}
-                className="mw-lift relative flex flex-col gap-6 overflow-hidden rounded-[28px] bg-white p-7 ring-1 ring-line sm:flex-row sm:items-center md:col-span-4 sm:p-9"
-              >
-                <div className="flex max-w-[360px] flex-col gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                    <IconFile size={22} />
-                  </span>
-                  <h3 className="text-[22px] font-extrabold text-forest">{d.features.items[3][0]}</h3>
-                  <p className="text-[15px] leading-relaxed text-muted">{d.features.items[3][1]}</p>
-                </div>
-                <div
-                  className="mx-auto w-full max-w-[240px] rotate-2 rounded-[18px] bg-white p-4 shadow-[0_20px_50px_rgba(6,47,30,.16)] ring-1 ring-line transition-transform duration-500 hover:rotate-0"
-                  aria-hidden="true"
+            <div className="grid gap-5 md:grid-cols-2">
+              {d.features.cards.map(([title, text, href], i) => (
+                <Reveal
+                  key={title}
+                  delay={i * 90}
+                  className="mw-lift relative h-[520px] overflow-hidden rounded-[30px] bg-[linear-gradient(165deg,#0F5A39,#082A1B_70%)] text-white sm:h-[560px]"
                 >
-                  <div className="flex items-center justify-between">
-                    <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 34, height: "auto" }} />
-                    <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[9.5px] font-bold text-brand">{d.transfers.statuses[0]}</span>
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-60"
+                    style={{ backgroundImage: "url(/site/hero-rays.jpg)" }}
+                    aria-hidden="true"
+                  />
+                  <div className="relative flex flex-col items-center gap-3 px-8 pt-10 text-center">
+                    <h3 className="text-[24px] font-semibold">{title}</h3>
+                    <p className="max-w-[380px] text-[15px] leading-relaxed text-white/75">{text}</p>
+                    <a
+                      href={href}
+                      className="mw-press mt-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-[#C3F04E] px-4 text-[13.5px] font-semibold text-[#082A1B] hover:bg-[#d2f57a]"
+                    >
+                      {d.features.more} <span aria-hidden="true">→</span>
+                    </a>
                   </div>
-                  <span className="num mt-3 block text-[22px] font-extrabold text-forest">
-                    25 000 <span className="text-[11px] text-gold-ink">XAF</span>
-                  </span>
-                  <span className="num block text-[10px] text-muted">MW-TRF-261210-8KQ2</span>
-                  <div className="mt-3 flex flex-col gap-1.5 border-t border-dashed border-line pt-3">
-                    {[78, 60, 70].map((w, i) => (
-                      <span key={i} className="h-1.5 rounded-full bg-field" style={{ width: `${w}%` }} />
-                    ))}
+                  <div aria-hidden="true">
+                    <RealPhone width={250} className="top-[250px] left-1/2 -translate-x-1/2 sm:top-[260px]">
+                      {i === 0 ? <ScreenSavings d={d} nf={nf} /> : <ScreenHome d={d} nf={nf} />}
+                    </RealPhone>
                   </div>
-                </div>
-              </Reveal>
+                </Reveal>
+              ))}
             </div>
           </div>
         </section>
@@ -520,7 +546,7 @@ export function Landing() {
         {/* =========================== SAVINGS =========================== */}
         <section id="epargne" className="relative overflow-hidden py-20 sm:py-28">
           <div
-            className="pointer-events-none absolute -top-40 -right-40 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(233,181,38,.16),transparent_65%)]"
+            className="pointer-events-none absolute -top-40 -right-40 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(184,233,74,.16),transparent_65%)]"
             aria-hidden="true"
           />
           <div className={cx(container, "relative grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center")}>
@@ -578,7 +604,7 @@ export function Landing() {
                   delay={i * 140}
                   className="mw-lift-dark relative flex flex-col items-start gap-4 rounded-[26px] bg-white/[.05] p-6 ring-1 ring-white/10 backdrop-blur md:items-center md:text-center"
                 >
-                  <span className="num relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-gold text-[17px] font-extrabold text-forest shadow-[0_0_0_8px_rgba(233,181,38,.14)]">
+                  <span className="num relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-gold text-[17px] font-extrabold text-forest shadow-[0_0_0_8px_rgba(184,233,74,.14)]">
                     {i + 1}
                   </span>
                   <span className="text-[11.5px] font-bold tracking-[0.14em] text-gold uppercase">
@@ -630,7 +656,7 @@ export function Landing() {
               <Heading eyebrow={d.how.kicker} title={d.how.title} center />
               <ol className="grid gap-4 md:grid-cols-3">
                 {d.how.steps.map(([title, text], i) => (
-                  <Reveal as="li" key={title} delay={i * 100} className="mw-lift relative flex flex-col gap-3 overflow-hidden rounded-[26px] bg-[#F6F8F6] p-7">
+                  <Reveal as="li" key={title} delay={i * 100} className="mw-lift relative flex flex-col gap-3 overflow-hidden rounded-[26px] bg-[#F3F6F3] p-7">
                     <span className="num pointer-events-none absolute -top-4 -right-1 text-[110px] leading-none font-extrabold text-forest/[.05]">{i + 1}</span>
                     <span className="num flex h-10 w-10 items-center justify-center rounded-xl bg-forest text-[15px] font-extrabold text-gold">0{i + 1}</span>
                     <h3 className="text-[19px] font-extrabold text-forest">{title}</h3>
@@ -717,21 +743,27 @@ export function Landing() {
         </section>
 
         {/* =========================== SECURITY =========================== */}
-        <section id="securite" className="bg-[#F6F8F6] py-20 sm:py-28">
-          <div className={cx(container, "grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-start")}>
-            <div className="lg:sticky lg:top-28">
-              <Heading eyebrow={d.security.kicker} title={d.security.title} />
+        <section id="securite" className="bg-[#F3F6F3] py-20 sm:py-24">
+          <div className={cx(container, "flex flex-col gap-12")}>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <Heading eyebrow={d.security.kicker} title={d.security.title} text={d.security.text} />
+              <Link
+                href="/signup"
+                className="mw-press inline-flex h-11 w-fit shrink-0 items-center gap-2 rounded-full bg-[#C3F04E] px-5 text-[14px] font-semibold text-[#082A1B] hover:bg-[#d2f57a]"
+              >
+                {d.hero.open} <span aria-hidden="true">→</span>
+              </Link>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {d.security.items.map(([title, text], i) => {
                 const Icon = securityIcons[i];
                 return (
-                  <Reveal key={title} delay={i * 80} className="mw-lift flex flex-col gap-3 rounded-[24px] bg-white p-6 ring-1 ring-line">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest text-gold">
-                      <Icon size={22} />
+                  <Reveal key={title} delay={i * 80} className="flex flex-col gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#C3F04E]/30 text-[#0B4A2F] ring-1 ring-[#C3F04E]">
+                      <Icon size={21} />
                     </span>
-                    <h3 className="text-[18px] font-extrabold text-forest">{title}</h3>
-                    <p className="text-[14.5px] leading-relaxed text-muted">{text}</p>
+                    <h3 className="text-[16.5px] font-semibold text-forest">{title}</h3>
+                    <p className="text-[14px] leading-relaxed text-muted">{text}</p>
                   </Reveal>
                 );
               })}
@@ -782,17 +814,17 @@ export function Landing() {
         </section>
 
         {/* =========================== FAQ =========================== */}
-        <section id="faq" className="bg-[#F6F8F6] py-20 sm:py-28">
-          <div className={cx(container, "grid gap-10 lg:grid-cols-[1fr_1.5fr]")}>
-            <Heading eyebrow={d.faq.kicker} title={d.faq.title} />
-            <div className="flex flex-col gap-3">
+        <section id="faq" className="bg-white py-20 sm:py-28">
+          <div className={cx(container, "flex flex-col items-center gap-10")}>
+            <Heading eyebrow={d.faq.kicker} title={d.faq.title} center />
+            <div className="flex w-full max-w-[760px] flex-col gap-3">
               {d.faq.items.map(([q, a], i) => (
                 <Reveal key={q} delay={i * 50}>
                   <details className="mw-faq group rounded-[20px] bg-white px-5 py-4 ring-1 ring-line transition-shadow duration-300 open:shadow-[0_14px_34px_rgba(6,47,30,.08)] sm:px-6 sm:py-5">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-bold text-forest">
                       {q}
                       <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-field text-[18px] text-forest transition-[transform,background-color] duration-300 group-open:rotate-45 group-open:bg-gold"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C3F04E]/40 text-[18px] text-forest transition-[transform,background-color] duration-300 group-open:rotate-45 group-open:bg-[#C3F04E]"
                         aria-hidden="true"
                       >
                         +
@@ -807,22 +839,30 @@ export function Landing() {
         </section>
 
         {/* =========================== CTA =========================== */}
-        <section className="py-20 sm:py-24">
+        <section id="telecharger" className="scroll-mt-24 pb-20 sm:pb-24">
           <div className={container}>
-            <Reveal className="relative overflow-hidden rounded-[36px] bg-forest px-7 py-14 text-center text-white sm:px-14 sm:py-20">
-              <div className="mw-hero-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-              <div className="mw-grid pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
-              <div className="relative mx-auto flex max-w-[640px] flex-col items-center gap-6">
-                <Image src="/logo-mark.png" alt="" width={640} height={355} style={{ width: 72, height: "auto" }} className="rounded-2xl bg-white p-2.5" />
-                <h2 className="text-[32px] leading-[1.08] font-extrabold sm:text-[48px]">{d.cta.title}</h2>
-                <p className="text-[16.5px] text-mist">{d.cta.text}</p>
-                <div className="flex flex-wrap justify-center gap-3">
-                  <PrimaryCta href="/signup">{d.cta.open}</PrimaryCta>
-                  <GhostCta href={spaceHref} dark>
-                    {signedIn ? d.nav.mySpace : d.cta.login}
-                  </GhostCta>
+            <Reveal className="relative overflow-hidden rounded-[30px] bg-[#082A1B] px-7 py-10 text-white sm:px-12 sm:py-12">
+              <div
+                className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-70"
+                style={{ backgroundImage: "url(/site/hero-rays.jpg)" }}
+                aria-hidden="true"
+              />
+              <Sparkle className="top-6 left-[58%] h-4 w-4" />
+              <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex max-w-[560px] flex-col gap-3">
+                  <h2 className="text-[28px] leading-[1.12] font-semibold sm:text-[36px]">{d.cta.title}</h2>
+                  <p className="text-[15.5px] text-white/75">{d.cta.text}</p>
+                  <Link href="/signup" className="mw-link mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-semibold text-[#C3F04E]">
+                    {d.cta.open} <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
-                <span className="text-[13px] text-mist/80">{d.ui.open}</span>
+                <div className="flex flex-col items-start gap-3 lg:items-end">
+                  <StoreBadges d={d} />
+                  <Link href={spaceHref} className="mw-link inline-flex items-center gap-2 text-[14px] font-semibold text-[#C3F04E]">
+                    <IconUser size={16} />
+                    {signedIn ? d.nav.mySpace : d.cta.login}
+                  </Link>
+                </div>
               </div>
             </Reveal>
           </div>

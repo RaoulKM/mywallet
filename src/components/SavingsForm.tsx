@@ -23,7 +23,10 @@ export function SavingsForm({
   initial,
   onSubmit,
   submitLabel,
+  compact,
 }: {
+  /** Short version (side panel): name, type, date, goal. Auto-deposit stays on the full page. */
+  compact?: boolean;
   initial?: SavingsAccount;
   onSubmit: (v: SavingsFormValues) => Promise<void>;
   submitLabel: string;
@@ -69,7 +72,7 @@ export function SavingsForm({
   ];
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form onSubmit={submit} className={cx("flex flex-col", compact ? "gap-4" : "gap-5")}>
       <TextInput
         label={t("savings.form.name")}
         placeholder={t("savings.form.namePlaceholder")}
@@ -83,27 +86,30 @@ export function SavingsForm({
       {!editing && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-[13px] font-semibold text-muted">{t("savings.form.type")}</legend>
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className={cx("grid gap-2.5", compact ? "grid-cols-2" : "sm:grid-cols-2")}>
             {types.map(({ value, title, desc, Icon }) => (
               <label
                 key={value}
                 className={cx(
-                  "flex cursor-pointer gap-3 rounded-2xl border-[1.5px] p-4 transition-colors",
+                  "flex cursor-pointer gap-3 rounded-2xl border-[1.5px] transition-colors",
+                  compact ? "px-3 py-2.5" : "p-4",
                   v.type === value ? "border-brand bg-brand-soft/50" : "border-line hover:border-brand/40",
                 )}
               >
                 <input type="radio" name="type" value={value} checked={v.type === value} onChange={() => set("type", value)} className="sr-only" />
-                <span
-                  className={cx(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                    value === "bloquee" ? "bg-gold-soft text-gold-ink" : "bg-brand-soft text-brand",
-                  )}
-                >
-                  <Icon size={20} />
-                </span>
+                {!compact && (
+                  <span
+                    className={cx(
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                      value === "bloquee" ? "bg-gold-soft text-gold-ink" : "bg-brand-soft text-brand",
+                    )}
+                  >
+                    <Icon size={20} />
+                  </span>
+                )}
                 <span className="flex flex-col">
-                  <span className="text-[15px] font-bold">{title}</span>
-                  <span className="text-[13px] text-muted">{desc}</span>
+                  <span className={cx("font-bold", compact ? "text-[13.5px]" : "text-[15px]")}>{title}</span>
+                  <span className={cx("text-muted", compact ? "text-[12px]" : "text-[13px]")}>{compact ? t(`savings.form.${value}Short`) : desc}</span>
                 </span>
               </label>
             ))}
@@ -119,7 +125,7 @@ export function SavingsForm({
           value={v.unlock_date}
           onChange={(e) => set("unlock_date", e.target.value)}
           required
-          hint={t("savings.form.unlockDateHint")}
+          hint={compact ? undefined : t("savings.form.unlockDateHint")}
           error={fe("unlock_date")}
         />
       )}
@@ -131,6 +137,7 @@ export function SavingsForm({
         error={fe("goal_amount")}
       />
 
+      {!compact && (
       <div className="flex flex-col gap-4 rounded-2xl border border-line p-4">
         <Toggle
           checked={v.auto_deposit_enabled}
@@ -160,8 +167,9 @@ export function SavingsForm({
           </div>
         )}
       </div>
+      )}
 
-      {!editing && (
+      {!editing && !compact && (
         <AmountInput
           label={`${t("savings.form.initialDeposit")} (${t("common.optional")})`}
           value={v.initial_deposit}

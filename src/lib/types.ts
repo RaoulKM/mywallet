@@ -108,6 +108,7 @@ export interface HomeData {
   currency: string;
   savings: SavingsAccount[];
   pending_operations: number;
+  unread_notifications?: number;
   recent: HistoryItem[];
 }
 
@@ -134,4 +135,27 @@ export interface RecentRecipient {
   phone: string;
   name: string | null;
   last_sent_at: string;
+}
+
+export type NotificationCategory = "operations" | "savings" | "security";
+
+export interface AppNotification {
+  id: number;
+  type: string;
+  category: NotificationCategory;
+  icon: "check" | "download" | "x" | "refresh" | "alert" | "upload" | "unlock" | "target" | "shield" | "fingerprint" | "key" | "bell";
+  tone: "success" | "danger" | "info" | "warning" | "lime";
+  title: string;
+  body: string;
+  reference: string | null;
+  params: Record<string, unknown> | null;
+  read: boolean;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface NotificationPage {
+  data: AppNotification[];
+  meta: { current_page: number; last_page: number; total: number };
+  unread_count: number;
 }
